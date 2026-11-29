@@ -93,16 +93,3 @@ npm run dev:frontend              # http://localhost:5173
 ```
 
 El README de la demo explica las tablas, las migraciones, los endpoints y los comandos de la base de datos.
-
----
-
-## Regenerar `roadmap.png`
-
-La imagen del roadmap es una captura de `clase-1/roadmap-imagen.html`. Si cambias el HTML, vuelve a generarla:
-
-```bash
-cd clase-1
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
-  --force-device-scale-factor=2 --window-size=1600,1000 --virtual-time-budget=5000 \
-  --screenshot="$PWD/roadmap.png" "file://$PWD/roadmap-imagen.html"
-```
