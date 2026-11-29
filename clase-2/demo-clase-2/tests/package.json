@@ -1,0 +1,23 @@
+{
+  "name": "mis-tareas-tests",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Pruebas de Mis Tareas con Playwright (TypeScript): API y frontend",
+  "scripts": {
+    "test": "playwright test",
+    "test:api": "playwright test --project=api",
+    "test:web": "playwright test --project=frontend",
+    "test:show": "SLOWMO=600 playwright test --project=frontend --headed",
+    "test:ui": "playwright test --ui",
+    "test:report": "playwright show-report",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "^1.55.0",
+    "@types/node": "^24.0.0",
+    "mis-tareas-backend": "*",
+    "typescript": "^7.0.2"
+  }
+}

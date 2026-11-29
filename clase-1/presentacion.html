@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clase 1 · Introducción</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fcf1ea;
+    --navy: #2e2f86;
+    --navy-edge: #5b5fc7;
+    --ink: #1f2047;
+    --text: #3b3d5c;
+    --muted: #8a8aa3;
+    --coral: #f2666a;
+    --yellow: #fdd98c;
+    --yellow-ink: #d9a12c;
+    --blue: #64b5f6;
+    --blue-ink: #3a8fd6;
+    --green: #7fd6a6;
+    --green-ink: #3aa86f;
+    --card: #ffffff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--ink); }
+  body { font-family: "Montserrat", system-ui, sans-serif; color: var(--text); }
+
+  /* Escenario 16:9 que se escala a la ventana */
+  #stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: center center; }
+  .slide { position: absolute; inset: 0; background: var(--bg); overflow: hidden; opacity: 0; pointer-events: none;
+    transition: opacity .35s ease; padding: 90px 110px; display: flex; flex-direction: column; }
+  .slide.active { opacity: 1; pointer-events: auto; }
+  .slide > * { position: relative; z-index: 1; }
+
+  /* Decoración (mismo lenguaje que la imagen del roadmap) */
+  .deco { position: absolute; z-index: 0; pointer-events: none; border-radius: 50%; }
+  .dots { background-image: radial-gradient(#d9cfc8 2px, transparent 2.5px); background-size: 14px 14px; }
+  .ring { border-style: solid; background: none; }
+  .d-sun { width: 240px; height: 240px; right: -70px; top: -80px; background: var(--yellow); opacity: .8; }
+  .d-dots-bl { width: 320px; height: 320px; left: -110px; bottom: -130px; }
+  .d-dots-r { width: 260px; height: 260px; right: -60px; bottom: 120px; }
+  .d-ring-b { width: 70px; height: 70px; border-width: 12px; border-color: rgba(100,181,246,.45); right: 260px; top: 60px; }
+  .d-ring-g { width: 120px; height: 120px; border-width: 16px; border-color: rgba(127,214,166,.8); right: 120px; bottom: -50px; }
+  .d-blob-g { width: 180px; height: 180px; right: -80px; bottom: 260px; background: var(--green); opacity: .7; }
+  .d-blob-b { width: 150px; height: 150px; left: 180px; bottom: -90px; background: var(--blue); opacity: .3; }
+
+  /* Tipografía */
+  .kicker { font-size: 20px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: var(--coral); }
+  h1 { font-size: 96px; font-weight: 900; color: var(--navy); line-height: .95; letter-spacing: -1.5px; }
+  h2 { font-size: 58px; font-weight: 900; color: var(--navy); line-height: 1.05; letter-spacing: -.5px; margin: 8px 0 0; }
+  .lead { font-size: 30px; font-weight: 600; color: var(--ink); margin-top: 22px; }
+  .small { font-size: 20px; color: var(--muted); font-weight: 500; }
+  .pill { display: inline-block; padding: 8px 18px; border-radius: 999px; background: var(--navy); color: #fff; font-weight: 700; font-size: 20px; }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+  .body { flex: 1; display: flex; align-items: center; justify-content: center; gap: 50px; margin-top: 30px; }
+  .center { text-align: center; }
+
+  /* Círculos de icono */
+  .bubble { width: 190px; height: 190px; border-radius: 50%; display: grid; place-items: center; font-size: 86px; flex: none; }
+  .bubble.sm { width: 130px; height: 130px; font-size: 58px; }
+  .bg-coral { background: var(--coral); } .bg-yellow { background: var(--yellow); }
+  .bg-blue { background: var(--blue); } .bg-green { background: var(--green); } .bg-navy { background: var(--navy); }
+  .label { margin-top: 18px; font-size: 30px; font-weight: 800; color: var(--ink); }
+  .sub { margin-top: 6px; font-size: 21px; font-weight: 500; color: var(--text); }
+  .stack { display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+  .arrow { font-size: 54px; color: var(--navy-edge); font-weight: 900; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .arrow small { font-size: 16px; letter-spacing: 1px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+
+  /* Tarjetas */
+  .card { background: var(--card); border-radius: 28px; padding: 36px; box-shadow: 0 14px 0 rgba(46,47,134,.08); }
+  .frame { background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 50px rgba(31,32,71,.18); border: 3px solid var(--navy); }
+  .frame .bar { height: 40px; background: var(--navy); display: flex; align-items: center; gap: 8px; padding: 0 16px; }
+  .frame .bar i { width: 13px; height: 13px; border-radius: 50%; background: var(--coral); }
+  .frame .bar i:nth-child(2) { background: var(--yellow); } .frame .bar i:nth-child(3) { background: var(--green); }
+  .frame .bar span { margin-left: 14px; color: #c9cbf3; font-size: 16px; font-family: "JetBrains Mono", monospace; }
+  .frame img { display: block; width: 100%; }
+
+  /* Portadas de sección */
+  .section { justify-content: center; }
+  .section .num { font-size: 230px; font-weight: 900; line-height: .8; color: var(--c); opacity: .9; }
+  .section h2 { font-size: 86px; }
+  .section .roadline { position: absolute; left: -40px; right: -40px; bottom: 120px; height: 90px; z-index: 0; }
+
+  /* Barra de progreso: una carretera */
+  #progress { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: var(--navy); z-index: 5; }
+  #progress::after { content: ""; position: absolute; left: 0; right: 0; top: 10px; border-top: 2px dashed rgba(255,255,255,.7); }
+  #car { position: absolute; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--coral); border: 3px solid #fff; z-index: 6; transition: left .35s ease; }
+  #count { position: absolute; right: 26px; bottom: 34px; font-size: 16px; font-weight: 700; color: var(--muted); z-index: 6; }
+
+  /* Específicos */
+  .tokens { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .tok { font-family: "JetBrains Mono", monospace; font-size: 44px; font-weight: 700; padding: 10px 18px; border-radius: 14px; color: var(--ink); white-space: pre; }
+  .bars { width: 760px; display: flex; flex-direction: column; gap: 18px; }
+  .barrow { display: grid; grid-template-columns: 150px 1fr 80px; align-items: center; gap: 18px; font-size: 28px; font-weight: 700; color: var(--ink); }
+  .barrow .b { height: 38px; border-radius: 10px; }
+  .barrow .p { text-align: right; color: var(--muted); font-size: 24px; }
+  .prompt { font-family: "JetBrains Mono", monospace; font-size: 25px; line-height: 1.5; color: var(--ink); }
+  .tag { display: inline-block; font-size: 18px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; padding: 6px 14px; border-radius: 999px; margin-bottom: 18px; }
+  .logo-tile { width: 200px; height: 200px; border-radius: 36px; background: #fff; display: grid; place-items: center; box-shadow: 0 14px 0 rgba(46,47,134,.08); }
+  .logo-tile img { width: 100px; height: 100px; object-fit: contain; }
+  .terminal { background: #17183a; border-radius: 20px; padding: 34px 40px; width: 1100px; font-family: "JetBrains Mono", monospace; font-size: 27px; line-height: 1.7; color: #e6e7ff; box-shadow: 0 20px 50px rgba(31,32,71,.3); }
+  .terminal .c { color: var(--green); } .terminal .y { color: var(--yellow); } .terminal .m { color: #8f91c9; }
+  .check { display: flex; align-items: center; gap: 16px; font-size: 26px; font-weight: 700; color: var(--ink); }
+  .check img { width: 44px; height: 44px; }
+  .loop { position: relative; width: 470px; height: 470px; }
+  .loop svg { position: absolute; inset: 0; }
+  .loop .node { position: absolute; width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center; text-align: center; font-weight: 800; font-size: 22px; color: var(--ink); }
+  .chatbox { display: flex; flex-direction: column; gap: 18px; width: 420px; }
+  .msg { padding: 18px 24px; border-radius: 22px; font-size: 24px; font-weight: 600; max-width: 360px; }
+  .msg.me { align-self: flex-end; background: var(--navy); color: #fff; border-bottom-right-radius: 6px; }
+  .msg.ai { align-self: flex-start; background: #fff; color: var(--ink); border-bottom-left-radius: 6px; }
+  .window { position: relative; width: 720px; padding: 30px; border: 5px dashed var(--navy-edge); border-radius: 30px; display: flex; flex-direction: column; gap: 16px; }
+  .window .lbl { position: absolute; top: -20px; left: 30px; background: var(--bg); padding: 0 12px; font-weight: 800; color: var(--navy-edge); font-size: 22px; letter-spacing: 1px; text-transform: uppercase; }
+  .outside { opacity: .35; filter: grayscale(1); }
+  .credit { position: absolute; bottom: 40px; left: 110px; font-size: 14px; color: var(--muted); }
+
+  /* Frontend paso a paso */
+  .panel { width: 430px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .panel .head { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 800; color: var(--ink); }
+  .panel .head img { width: 40px; height: 40px; }
+  .screen { width: 430px; height: 380px; border-radius: 18px; overflow: hidden; border: 3px solid var(--navy); background: #fff; box-shadow: 0 14px 0 rgba(46,47,134,.08); }
+  .snippet { font-family: "JetBrains Mono", monospace; font-size: 17px; background: #17183a; color: #e6e7ff; padding: 8px 14px; border-radius: 10px; }
+  .raw { font-family: "Times New Roman", serif; color: #000; padding: 18px 22px; font-size: 22px; }
+  .raw h3 { font-size: 32px; margin: 6px 0 12px; }
+  .raw ul { padding-left: 30px; margin-bottom: 14px; } .raw li { margin: 4px 0; }
+  .raw input, .raw button { font: 15px system-ui; }
+  .nice { height: 100%; padding: 26px; background: linear-gradient(160deg, #eef0ff, #fcf1ea); font-family: "Montserrat", sans-serif; }
+  .nice h3 { font-size: 28px; font-weight: 900; color: var(--navy); margin-bottom: 4px; }
+  .nice .cnt { font-size: 15px; font-weight: 700; color: var(--muted); margin-bottom: 14px; }
+  .nice ul { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .nice li { background: #fff; border-radius: 14px; padding: 12px 16px; font-size: 18px; font-weight: 600; color: var(--ink);
+    display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 0 rgba(46,47,134,.08); cursor: pointer; user-select: none; }
+  .nice li::before { content: ""; width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--navy-edge); flex: none; }
+  .nice li.done { color: var(--muted); text-decoration: line-through; }
+  .nice li.done::before { background: var(--green); border-color: var(--green-ink); }
+  .nice form { display: flex; gap: 8px; }
+  .nice input { flex: 1; border: 2px solid #d6d7f2; border-radius: 12px; padding: 10px 12px; font: 600 16px "Montserrat", sans-serif; outline: none; }
+  .nice button { border: 0; border-radius: 12px; background: var(--coral); color: #fff; font: 800 16px "Montserrat", sans-serif; padding: 0 16px; cursor: pointer; }
+  .layer { font-size: 22px; font-weight: 700; color: var(--ink); }
+
+  .video { position: relative; display: block; width: 900px; border-radius: 24px; overflow: hidden; border: 5px solid var(--navy); box-shadow: 0 20px 50px rgba(31,32,71,.25); }
+  .video img { display: block; width: 100%; }
+  .video .play { position: absolute; left: 50%; top: 50%; width: 130px; height: 130px; margin: -65px 0 0 -65px; border-radius: 50%;
+    background: var(--coral); display: grid; place-items: center; box-shadow: 0 10px 30px rgba(0,0,0,.35); transition: transform .2s; }
+  .video:hover .play { transform: scale(1.08); }
+  .video .play::after { content: ""; margin-left: 10px; border-left: 44px solid #fff; border-top: 28px solid transparent; border-bottom: 28px solid transparent; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1. Portada -->
+  <section class="slide" style="justify-content:center">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div><div class="deco ring d-ring-b"></div><div class="deco d-blob-g"></div>
+    <svg class="deco" style="left:-40px;right:-40px;bottom:40px;width:1700px;height:300px;border-radius:0" viewBox="0 0 1700 300" fill="none" stroke-linecap="round">
+      <path id="r1" d="M -40 260 C 300 260, 400 120, 700 140 C 1000 160, 1100 40, 1760 60" stroke="#5b5fc7" stroke-width="96"/>
+      <path d="M -40 260 C 300 260, 400 120, 700 140 C 1000 160, 1100 40, 1760 60" stroke="#2e2f86" stroke-width="80"/>
+      <path d="M -40 260 C 300 260, 400 120, 700 140 C 1000 160, 1100 40, 1760 60" stroke="#fff" stroke-width="4" stroke-dasharray="20 18"/>
+    </svg>
+    <div class="kicker">Clase 1 · Introducción</div>
+    <h1 style="margin-top:18px">CONSTRUIR<br>SOFTWARE CON AI</h1>
+    <div style="margin-top:30px"><span class="pill">Proyecto guía: Mis Tareas</span></div>
+  </section>
+
+  <!-- 2. El roadmap -->
+  <section class="slide" style="padding:0">
+    <img src="roadmap.png" alt="Roadmap del curso" style="width:100%;height:100%;object-fit:cover">
+    <div style="position:absolute;left:262px;top:470px;z-index:2;font-size:26px" class="pill">📍 Hoy</div>
+  </section>
+
+  <!-- 3. Antes vs. Ahora -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-r"></div>
+    <div class="kicker">Qué cambió</div>
+    <h2>Antes vs. Ahora</h2>
+    <div class="body" style="gap:90px">
+      <div class="stack">
+        <div class="frame" style="width:380px;border-width:5px"><img src="img/hamilton.jpg" alt="Margaret Hamilton junto al código del Apolo" style="height:470px;object-fit:cover;object-position:top"></div>
+        <div class="label">Antes</div>
+        <div class="sub">Escribir cada línea a mano</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="stack" style="gap:26px">
+        <div class="label" style="margin:0">Ahora</div>
+        <div style="display:flex;gap:30px">
+          <div class="stack"><div class="bubble sm bg-coral">🎯</div><div class="sub" style="font-weight:800;color:var(--ink)">Definir</div></div>
+          <div class="stack"><div class="bubble sm bg-yellow">🧭</div><div class="sub" style="font-weight:800;color:var(--ink)">Dirigir</div></div>
+          <div class="stack"><div class="bubble sm bg-blue">🔍</div><div class="sub" style="font-weight:800;color:var(--ink)">Revisar</div></div>
+        </div>
+        <div class="card" style="padding:22px 34px;font-size:26px;font-weight:700;color:var(--ink)">🤖 La AI escribe el código</div>
+      </div>
+    </div>
+    <div class="credit">Margaret Hamilton y el código del Apolo 11, 1969 · NASA / Wikimedia Commons</div>
+  </section>
+
+  <!-- 4. Sección 01 -->
+  <section class="slide section" style="--c: var(--coral)">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div><div class="deco ring d-ring-g"></div>
+    <div class="num">01</div>
+    <h2>¿Cómo funciona<br>una app?</h2>
+  </section>
+
+  <!-- 5. Cliente - Servidor - BD -->
+  <section class="slide">
+    <div class="deco dots d-dots-bl"></div><div class="deco d-sun"></div>
+    <div class="kicker">El mapa</div>
+    <h2>Tres piezas</h2>
+    <div class="body">
+      <div class="stack"><div class="bubble bg-coral">📱</div><div class="label">Cliente</div><div class="sub">Navegador o app</div></div>
+      <div class="arrow"><small>request</small>⇄<small>response</small></div>
+      <div class="stack"><div class="bubble bg-blue">🖥️</div><div class="label">Servidor</div><div class="sub">La lógica</div></div>
+      <div class="arrow">⇄</div>
+      <div class="stack"><div class="bubble bg-yellow">🗄️</div><div class="label">Base de datos</div><div class="sub">La información</div></div>
+    </div>
+  </section>
+
+  <!-- 6. Analogía restaurante -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-r"></div>
+    <div class="kicker">Una analogía</div>
+    <h2>Una app es un restaurante</h2>
+    <div class="body" style="gap:40px">
+      <div class="stack"><div class="bubble bg-coral">🍽️</div><div class="label">Salón</div><div class="sub">Frontend</div></div>
+      <div class="stack"><div class="bubble bg-green">🧾</div><div class="label">Mesero</div><div class="sub">API</div></div>
+      <div class="stack"><div class="bubble bg-blue">👩‍🍳</div><div class="label">Cocina</div><div class="sub">Backend</div></div>
+      <div class="stack"><div class="bubble bg-yellow">🧺</div><div class="label">Despensa</div><div class="sub">Base de datos</div></div>
+    </div>
+  </section>
+
+  <!-- 7. Frontend: tres lenguajes -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div>
+    <div class="kicker">Lo que el usuario ve</div>
+    <h2>Frontend = 3 lenguajes</h2>
+    <div class="body" style="gap:70px">
+      <div class="stack"><div class="bubble bg-coral"><img src="img/html5.svg" alt="HTML" style="width:90px"></div><div class="label">HTML</div><div class="sub">🧱 Estructura</div></div>
+      <div class="arrow">+</div>
+      <div class="stack"><div class="bubble bg-blue"><img src="img/css3.svg" alt="CSS" style="width:90px"></div><div class="label">CSS</div><div class="sub">🎨 Estilo</div></div>
+      <div class="arrow">+</div>
+      <div class="stack"><div class="bubble bg-yellow"><img src="img/javascript.svg" alt="JavaScript" style="width:90px"></div><div class="label">JavaScript</div><div class="sub">⚡ Comportamiento</div></div>
+    </div>
+  </section>
+
+  <!-- 7b. Frontend paso a paso (interactivo) -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-r"></div>
+    <div class="kicker">La misma pantalla, capa por capa</div>
+    <h2>Mis Tareas</h2>
+    <div class="body demo" style="gap:44px;align-items:flex-start;margin-top:40px">
+      <div class="panel">
+        <div class="head"><img src="img/html5.svg" alt="">Solo HTML</div>
+        <div class="screen"><div class="raw">
+          <h3>Mis Tareas</h3>
+          <ul><li>Comprar pan</li><li>Estudiar JavaScript</li><li>Llamar a mamá</li></ul>
+          <input placeholder="Nueva tarea"> <button>Agregar</button>
+        </div></div>
+        <span class="snippet">&lt;li&gt;Comprar pan&lt;/li&gt;</span>
+      </div>
+      <div class="panel">
+        <div class="head"><img src="img/css3.svg" alt="">+ CSS</div>
+        <div class="screen"><div class="nice">
+          <h3>Mis Tareas</h3><div class="cnt">3 pendientes</div>
+          <ul><li>Comprar pan</li><li>Estudiar JavaScript</li><li>Llamar a mamá</li></ul>
+          <form onsubmit="return false"><input placeholder="Nueva tarea"><button>Agregar</button></form>
+        </div></div>
+        <span class="snippet">li { border-radius: 14px; }</span>
+      </div>
+      <div class="panel">
+        <div class="head"><img src="img/javascript.svg" alt="">+ JavaScript</div>
+        <div class="screen"><div class="nice" id="liveTodo">
+          <h3>Mis Tareas</h3><div class="cnt" id="liveCount"></div>
+          <ul id="liveList"><li>Comprar pan</li><li class="done">Estudiar JavaScript</li><li>Llamar a mamá</li></ul>
+          <form id="liveForm"><input id="liveInput" placeholder="Nueva tarea"><button>Agregar</button></form>
+        </div></div>
+        <span class="snippet">li.onclick = marcarHecha</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7c. Frameworks -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div><div class="deco ring d-ring-g"></div>
+    <div class="kicker">Para no empezar de cero</div>
+    <h2>Frameworks</h2>
+    <div class="body" style="flex-direction:column;gap:50px">
+      <div style="display:flex;gap:34px">
+        <div class="stack"><div class="logo-tile"><img src="img/react.svg" alt="React"></div><div class="label" style="font-size:24px">React</div></div>
+        <div class="stack"><div class="logo-tile"><img src="img/vuedotjs.svg" alt="Vue"></div><div class="label" style="font-size:24px">Vue</div></div>
+        <div class="stack"><div class="logo-tile"><img src="img/angular.svg" alt="Angular"></div><div class="label" style="font-size:24px">Angular</div></div>
+        <div class="stack"><div class="logo-tile"><img src="img/svelte.svg" alt="Svelte"></div><div class="label" style="font-size:24px">Svelte</div></div>
+      </div>
+      <div class="layer">Por dentro, siempre es <span style="color:var(--coral)">HTML</span> + <span style="color:var(--blue-ink)">CSS</span> + <span style="color:var(--yellow-ink)">JavaScript</span></div>
+    </div>
+  </section>
+
+  <!-- 8. API -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco ring d-ring-g"></div>
+    <div class="kicker">Lo que viaja entre frontend y backend</div>
+    <h2>Esto es una API</h2>
+    <div class="body" style="gap:40px">
+      <div class="stack" style="gap:16px">
+        <span class="pill mono" style="font-size:30px;padding:14px 26px">GET /todos</span>
+        <div class="arrow">↓</div>
+        <span class="tag bg-green" style="color:var(--ink);margin:0">JSON</span>
+      </div>
+      <div class="frame" style="width:800px"><div class="bar"><i></i><i></i><i></i><span>jsonplaceholder.typicode.com/todos</span></div><img src="img/demo-api-json.png" alt="Respuesta JSON de una API"></div>
+    </div>
+  </section>
+
+  <!-- 9. Local vs producción -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div>
+    <div class="kicker">Dónde corre</div>
+    <h2>Local vs. Producción</h2>
+    <div class="body" style="gap:80px">
+      <div class="stack">
+        <div class="bubble bg-yellow" style="width:300px;height:300px;font-size:140px">💻</div>
+        <div class="label">Local</div>
+        <div class="sub mono">localhost:5173</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="stack">
+        <div style="width:300px;height:300px;border-radius:50%;overflow:hidden;border:8px solid var(--blue)"><img src="img/servers.jpg" alt="Servidores en un centro de datos" style="width:100%;height:100%;object-fit:cover"></div>
+        <div class="label">Producción</div>
+        <div class="sub mono">misTareas.com</div>
+      </div>
+    </div>
+    <div class="credit">Servidores de la Wikimedia Foundation · Wikimedia Commons</div>
+  </section>
+
+  <!-- 10. Sección 02 -->
+  <section class="slide section" style="--c: var(--yellow-ink)">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-r"></div><div class="deco d-blob-b"></div>
+    <div class="num">02</div>
+    <h2>¿Cómo funciona<br>Claude?</h2>
+    <div style="margin-top:30px;display:flex;gap:24px;align-items:center"><img src="img/claude.svg" alt="Claude" style="width:64px;height:64px"><span class="small">y los LLM en general</span></div>
+  </section>
+
+  <!-- 11. Modelo estadístico -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div>
+    <div class="kicker">Qué es un LLM</div>
+    <h2>Un modelo estadístico</h2>
+    <div class="lead" style="margin-top:12px">Elige la respuesta <span style="color:var(--coral)">más probable</span> según lo que le pides.</div>
+    <div class="body" style="gap:70px;align-items:flex-start;margin-top:50px">
+      <div class="stack" style="gap:30px">
+        <div style="font-size:40px;font-weight:900;color:var(--ink)">“El cielo es <span style="color:var(--coral)">___</span>”</div>
+        <div class="bars" style="width:560px">
+          <div class="barrow"><span>azul</span><div class="b bg-blue" style="width:100%"></div><span class="p">82%</span></div>
+          <div class="barrow"><span>gris</span><div class="b bg-yellow" style="width:12%"></div><span class="p">9%</span></div>
+          <div class="barrow"><span>infinito</span><div class="b bg-green" style="width:7%"></div><span class="p">5%</span></div>
+        </div>
+      </div>
+      <div class="stack" style="gap:30px">
+        <div style="font-size:40px;font-weight:900;color:var(--ink)">“En un poema triste,<br>el cielo es <span style="color:var(--coral)">___</span>”</div>
+        <div class="bars" style="width:560px">
+          <div class="barrow"><span>gris</span><div class="b bg-yellow" style="width:100%"></div><span class="p">61%</span></div>
+          <div class="barrow"><span>infinito</span><div class="b bg-green" style="width:38%"></div><span class="p">23%</span></div>
+          <div class="barrow"><span>azul</span><div class="b bg-blue" style="width:12%"></div><span class="p">7%</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11b. Mal ejemplo: AI sin cuidado -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div><div class="deco ring d-ring-g"></div>
+    <div class="kicker">Un mal ejemplo</div>
+    <h2>AI sin cuidado</h2>
+    <div class="body demo">
+      <a class="video" href="https://youtu.be/m0b_D2JgZgY" target="_blank" rel="noopener">
+        <img src="img/video-mal-ejemplo.jpg" alt="Silicon Valley: la AI de Gilfoyle borra todo el software">
+        <span class="play"></span>
+      </a>
+    </div>
+    <div class="credit">Silicon Valley (HBO) · “Gilfoyle's AI Deleted All Software” · YouTube</div>
+  </section>
+
+  <!-- 11c. La lección -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-r"></div>
+    <div class="kicker">¿Qué pasó?</div>
+    <h2>Hizo lo que le pidieron</h2>
+    <div class="body" style="gap:36px">
+      <div class="stack"><div class="bubble bg-blue">🐞</div><div class="label">Pedido</div><div class="sub">“Elimina los bugs”</div></div>
+      <div class="arrow">→</div>
+      <div class="stack"><div class="bubble bg-coral">🗑️</div><div class="label">Respuesta</div><div class="sub">Borra todo el código</div></div>
+      <div class="arrow">→</div>
+      <div class="stack"><div class="bubble bg-yellow">✅❓</div><div class="label">Resultado</div><div class="sub">0 bugs… y 0 software</div></div>
+    </div>
+    <div style="display:flex;gap:14px;justify-content:center">
+      <span class="pill">🔒 Permisos</span><span class="pill">🔍 Revisión humana</span><span class="pill">🦾 Un buen harness</span>
+    </div>
+  </section>
+
+  <!-- 12. Tokens -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco ring d-ring-b"></div><div class="deco dots d-dots-r"></div>
+    <div class="kicker">Cómo lee</div>
+    <h2>Tokens</h2>
+    <div class="body" style="flex-direction:column;gap:50px">
+      <div class="tokens">
+        <span class="tok bg-coral">Con</span><span class="tok bg-yellow">struir</span><span class="tok bg-blue"> software</span><span class="tok bg-green"> con</span><span class="tok bg-yellow"> AI</span><span class="tok bg-coral"> es</span><span class="tok bg-blue"> div</span><span class="tok bg-green">ertido</span>
+      </div>
+      <div class="pill" style="font-size:24px">8 tokens = lo que se procesa y se cobra</div>
+    </div>
+  </section>
+
+  <!-- 13. Contexto -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div>
+    <div class="kicker">Lo que ve</div>
+    <h2>Ventana de contexto</h2>
+    <div class="body" style="gap:60px">
+      <div class="chatbox outside">
+        <div class="msg me">Conversación de ayer…</div>
+        <div class="msg ai">Archivos que no abrió</div>
+      </div>
+      <div class="window">
+        <span class="lbl">Lo que el modelo ve</span>
+        <div class="msg me">Crea la pantalla de login</div>
+        <div class="msg ai">📄 App.jsx · 📄 CLAUDE.md</div>
+        <div class="msg me">Usa los colores de la marca</div>
+      </div>
+    </div>
+    <div class="center lead" style="margin-top:0">Si no está en la ventana, <span style="color:var(--coral)">no lo sabe</span>.</div>
+  </section>
+
+  <!-- 14. Limitaciones -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-r"></div>
+    <div class="kicker">Cuidado</div>
+    <h2>Limitaciones</h2>
+    <div class="body" style="gap:40px">
+      <div class="card stack" style="width:360px"><div class="bubble sm bg-coral">🌀</div><div class="label">Alucina</div><div class="sub">Inventa cosas que no existen</div></div>
+      <div class="card stack" style="width:360px"><div class="bubble sm bg-yellow">📅</div><div class="label">Fecha de corte</div><div class="sub">No sabe lo más nuevo</div></div>
+      <div class="card stack" style="width:360px"><div class="bubble sm bg-blue">😎</div><div class="label">Siempre seguro</div><div class="sub">Incluso cuando se equivoca</div></div>
+    </div>
+  </section>
+
+  <!-- 15. Prompt vago vs claro -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div>
+    <div class="kicker">Cómo pedir</div>
+    <h2>El prompt importa</h2>
+    <div class="body" style="gap:40px;align-items:center">
+      <div class="card" style="width:560px">
+        <span class="tag bg-coral" style="color:#fff">❌ Vago</span>
+        <div class="prompt">“Hazme una app de tareas.”</div>
+      </div>
+      <div class="card" style="width:760px">
+        <span class="tag bg-green" style="color:var(--ink)">✅ Claro</span>
+        <div class="prompt">“Crea una app de tareas con <b>React</b>.<br>El usuario puede <b>agregar</b>, <b>marcar como hecha</b> y <b>borrar</b>.<br>Estilo simple, colores <b>azul</b> y <b>crema</b>.<br>Guarda las tareas en el navegador.”</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16. Sección 03 -->
+  <section class="slide section" style="--c: var(--blue-ink)">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div><div class="deco ring d-ring-g"></div>
+    <div class="num">03</div>
+    <h2>Chat, Agente<br>y Harness</h2>
+  </section>
+
+  <!-- 17. Chat vs Agente -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-r"></div>
+    <div class="kicker">La diferencia</div>
+    <h2>Chat vs. Agente</h2>
+    <div class="body" style="gap:120px">
+      <div class="stack" style="gap:24px">
+        <div class="chatbox" style="width:380px">
+          <div class="msg me">¿Cómo hago un login?</div>
+          <div class="msg ai">Así: … 📝</div>
+        </div>
+        <div class="label">💬 Chat</div>
+        <div class="sub">Responde texto</div>
+      </div>
+      <div class="stack" style="gap:10px">
+        <div class="loop">
+          <svg viewBox="0 0 470 470" fill="none"><circle cx="235" cy="235" r="160" stroke="#2e2f86" stroke-width="22" stroke-dasharray="40 14"/></svg>
+          <div class="node bg-coral" style="left:160px;top:0">🧠<br>Pensar</div>
+          <div class="node bg-yellow" style="left:320px;top:250px">🛠️<br>Actuar</div>
+          <div class="node bg-blue" style="left:0;top:250px">👀<br>Ver</div>
+        </div>
+        <div class="label">🤖 Agente</div>
+        <div class="sub">Usa herramientas hasta terminar</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 17b. Copiar vs inventar -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div>
+    <div class="kicker">En qué es buena la AI</div>
+    <h2>Copiar &gt; Inventar</h2>
+    <div class="body" style="gap:50px;align-items:center">
+      <div class="card stack" style="width:600px;gap:16px">
+        <span class="tag bg-green" style="color:var(--ink);margin:0">✅ Muy buena</span>
+        <div style="display:flex;gap:16px;align-items:center;font-size:60px">📋 <span class="arrow" style="font-size:44px">→</span> 📄📄📄</div>
+        <div class="label" style="margin:0">Seguir un ejemplo</div>
+        <div class="prompt" style="font-size:22px">“Haz la página de perfil<br>igual que la de tareas.”</div>
+      </div>
+      <div class="card stack" style="width:600px;gap:16px">
+        <span class="tag bg-coral" style="color:#fff;margin:0">⚠️ Más difícil</span>
+        <div style="display:flex;gap:16px;align-items:center;font-size:60px">💭 <span class="arrow" style="font-size:44px">→</span> ❓</div>
+        <div class="label" style="margin:0">Inventar desde cero</div>
+        <div class="prompt" style="font-size:22px">“Haz algo bonito<br>e innovador.”</div>
+      </div>
+    </div>
+    <div class="center lead" style="margin-top:28px">Dale <span style="color:var(--coral)">ejemplos</span>, no solo ideas.</div>
+  </section>
+
+  <!-- 18. Harness -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div>
+    <div class="kicker">¿Qué es un harness?</div>
+    <h2>Cerebro + Cuerpo</h2>
+    <div class="body" style="gap:50px">
+      <div class="stack"><div class="bubble bg-coral">🧠</div><div class="label">Modelo</div><div class="sub">Claude, GPT, Gemini</div></div>
+      <div class="arrow">+</div>
+      <div class="stack"><div class="bubble bg-blue">🦾</div><div class="label">Harness</div><div class="sub">Herramientas y permisos</div></div>
+      <div class="arrow">=</div>
+      <div class="stack"><div class="bubble bg-green">🤖</div><div class="label">Agente</div><div class="sub">Construye por ti</div></div>
+    </div>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+      <span class="pill" style="background:#fff;color:var(--ink)">📂 Leer archivos</span>
+      <span class="pill" style="background:#fff;color:var(--ink)">✏️ Editar código</span>
+      <span class="pill" style="background:#fff;color:var(--ink)">⌨️ Correr comandos</span>
+      <span class="pill" style="background:#fff;color:var(--ink)">🌐 Buscar en la web</span>
+      <span class="pill" style="background:#fff;color:var(--ink)">🔒 Pedir permiso</span>
+    </div>
+  </section>
+
+  <!-- 19. Harnesses populares -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-r"></div><div class="deco ring d-ring-g"></div>
+    <div class="kicker">Algunos harness</div>
+    <h2>Las herramientas</h2>
+    <div class="body" style="gap:34px">
+      <div class="stack"><div class="logo-tile"><img src="img/claude.svg" alt="Claude Code"></div><div class="label" style="font-size:24px">Claude Code</div></div>
+      <div class="stack"><div class="logo-tile"><img src="img/cursor.svg" alt="Cursor"></div><div class="label" style="font-size:24px">Cursor</div></div>
+      <div class="stack"><div class="logo-tile"><img src="img/githubcopilot.svg" alt="GitHub Copilot"></div><div class="label" style="font-size:24px">GitHub Copilot</div></div>
+      <div class="stack"><div class="logo-tile"><img src="img/openai.svg" alt="OpenAI Codex"></div><div class="label" style="font-size:24px">Codex</div></div>
+      <div class="stack"><div class="logo-tile"><img src="img/googlegemini.svg" alt="Gemini CLI"></div><div class="label" style="font-size:24px">Gemini CLI</div></div>
+    </div>
+  </section>
+
+  <!-- 20. Sección 04: Demo -->
+  <section class="slide section" style="--c: var(--green-ink)">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div>
+    <div class="num">04</div>
+    <h2>Demo en vivo</h2>
+    <div class="lead">Mis Tareas, desde cero</div>
+  </section>
+
+  <!-- 21. Terminal -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-r"></div>
+    <div class="kicker">Claude Code</div>
+    <h2>Un solo pedido</h2>
+    <div class="body">
+      <div class="terminal">
+        <div><span class="m">~/mis-tareas</span> <span class="c">$</span> claude</div>
+        <div><span class="y">&gt;</span> Crea una app de tareas con React y Vite.</div>
+        <div>&nbsp;&nbsp;Agregar, marcar como hecha y borrar.</div>
+        <div>&nbsp;&nbsp;Colores azul y crema. Luego córrela.</div>
+        <div class="m">&nbsp;</div>
+        <div class="m">● Leyendo la carpeta…</div>
+        <div class="m">● Creando App.jsx, TaskList.jsx…</div>
+        <div class="c">✓ Lista en http://localhost:5173</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 22. Tarea -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div>
+    <div class="kicker">Para la Clase 2</div>
+    <h2>Tarea</h2>
+    <div class="body" style="gap:60px">
+      <div class="card" style="display:flex;flex-direction:column;gap:26px;width:620px">
+        <div class="check"><img src="img/github.svg" alt="">Cuenta de GitHub</div>
+        <div class="check"><img src="img/nodedotjs.svg" alt="">Instalar Node.js</div>
+        <div class="check"><img src="img/vscode.svg" alt="">VS Code o Cursor</div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:26px;width:620px">
+        <div class="check"><img src="img/claude.svg" alt="">Instalar Claude Code</div>
+        <div class="check"><img src="img/supabase.svg" alt="">Cuenta de Supabase</div>
+        <div class="check"><img src="img/vercel.svg" alt="">Cuenta de Vercel</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 23. Cierre -->
+  <section class="slide" style="justify-content:center">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div><div class="deco ring d-ring-b"></div><div class="deco d-blob-g"></div>
+    <div class="kicker" style="color:var(--yellow-ink)">Próxima clase</div>
+    <h1 style="margin-top:18px">FRONTEND<br>+ BACKEND</h1>
+    <div class="lead">Mis Tareas, funcionando en tu computadora.</div>
+    <div style="margin-top:30px"><span class="pill">¿Preguntas?</span></div>
+  </section>
+
+  <div id="progress"></div><div id="car"></div><div id="count"></div>
+</div>
+
+<script>
+  const stage = document.getElementById("stage");
+  const slides = [...document.querySelectorAll(".slide")];
+  const car = document.getElementById("car");
+  const count = document.getElementById("count");
+  let current = 0;
+
+  function fit() {
+    const scale = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  }
+
+  function show(index) {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((s, i) => s.classList.toggle("active", i === current));
+    car.style.left = `${8 + (current / (slides.length - 1)) * (1600 - 40)}px`;
+    count.textContent = `${current + 1} / ${slides.length}`;
+    history.replaceState(null, "", `#${current + 1}`);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT") return;
+    if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(current + 1); }
+    if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); show(current - 1); }
+    if (e.key === "Home") show(0);
+    if (e.key === "End") show(slides.length - 1);
+    if (e.key === "f") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+  document.addEventListener("click", (e) => show(current + (e.clientX < window.innerWidth / 3 ? -1 : 1)));
+
+  // Mini-app de tareas (slide "Mis Tareas" + JavaScript)
+  const liveList = document.getElementById("liveList");
+  const liveCount = document.getElementById("liveCount");
+  function updateCount() {
+    const pending = liveList.querySelectorAll("li:not(.done)").length;
+    liveCount.textContent = `${pending} pendiente${pending === 1 ? "" : "s"}`;
+  }
+  liveList.addEventListener("click", (e) => {
+    if (e.target.tagName !== "LI") return;
+    e.target.classList.toggle("done");
+    updateCount();
+  });
+  document.getElementById("liveForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = document.getElementById("liveInput");
+    if (!input.value.trim()) return;
+    const li = document.createElement("li");
+    li.textContent = input.value.trim();
+    liveList.appendChild(li);
+    if (liveList.children.length > 4) liveList.firstElementChild.remove();
+    input.value = "";
+    updateCount();
+  });
+  updateCount();
+  document.querySelectorAll(".demo").forEach((d) => d.addEventListener("click", (e) => e.stopPropagation()));
+
+  window.addEventListener("resize", fit);
+  fit();
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

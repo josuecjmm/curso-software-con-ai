@@ -1,0 +1,69 @@
+// Props de todos los componentes.
+import type { RefObject } from "react";
+import type { Etiqueta, NuevoUsuarioInput, Tarea, Usuario } from "./api.types.ts";
+import type { ConteoTareas, Filtro, NuevaTareaFormulario } from "./tareas.types.ts";
+
+export type EncabezadoProps = {
+  usuarios: Usuario[];
+  usuarioId: number | undefined;
+  onCambiarUsuario: (usuarioId: number) => void;
+};
+
+export type NuevoUsuarioProps = {
+  onAgregar: (datos: NuevoUsuarioInput) => Promise<void>;
+};
+
+export type MensajeErrorProps = {
+  mensaje: string;
+  onCerrar: () => void;
+};
+
+export type AnuncioLectorProps = {
+  /** Texto que lee el lector de pantalla cuando cambia. */
+  mensaje: string;
+};
+
+export type NuevaTareaProps = {
+  etiquetas: Etiqueta[];
+  onAgregar: (datos: NuevaTareaFormulario) => Promise<void>;
+  deshabilitado: boolean;
+};
+
+export type ResumenTareasProps = {
+  conteo: ConteoTareas;
+  /** Porcentaje de tareas hechas, de 0 a 100. */
+  progreso: number;
+};
+
+export type FiltrosProps = {
+  filtro: Filtro;
+  onCambiar: (filtro: Filtro) => void;
+  conteo: ConteoTareas;
+};
+
+export type ListaTareasProps = {
+  tareas: Tarea[];
+  filtro: Filtro;
+  cargando: boolean;
+  onAlternar: (tarea: Tarea) => void;
+  onBorrar: (tarea: Tarea) => void;
+};
+
+export type SeccionTareasProps = ListaTareasProps & {
+  nombreUsuario: string | undefined;
+  conteo: ConteoTareas;
+  onCambiarFiltro: (filtro: Filtro) => void;
+  /** Título de la sección: recibe el foco al borrar una tarea, para que no se pierda. */
+  refTitulo: RefObject<HTMLHeadingElement | null>;
+};
+
+export type TareaItemProps = {
+  tarea: Tarea;
+  onAlternar: (tarea: Tarea) => void;
+  onBorrar: (tarea: Tarea) => void;
+};
+
+export type PanelBaseDeDatosProps = {
+  /** Sube cada vez que algo cambia en la base de datos, para volver a cargar las tablas. */
+  version: number;
+};

@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi Masa Madre</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #faf6ef;
+      color: #3b2f25;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      text-align: center;
+      margin: 8px 0 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin: 12px 0 4px;
+    }
+
+    label:first-child { margin-top: 0; }
+
+    .ayuda {
+      font-weight: normal;
+      font-size: 0.85rem;
+      color: #8a7a6a;
+    }
+
+    input {
+      width: 100%;
+      font-size: 1.1rem;          /* >= 16px evita el zoom automático en iPhone */
+      padding: 12px;
+      border: 1px solid #d9cbb8;
+      border-radius: 10px;
+      background: #fffdf9;
+      color: inherit;
+    }
+
+    .fila { display: flex; gap: 12px; }
+    .fila > div { flex: 1; }
+
+    button {
+      width: 100%;
+      font-size: 1.1rem;
+      font-weight: 700;
+      padding: 14px;
+      margin-top: 16px;
+      border: none;
+      border-radius: 12px;
+      background: #b5651d;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    button.secundario {
+      background: #efe4d4;
+      color: #3b2f25;
+      margin-top: 8px;
+    }
+
+    .error {
+      color: #b3261e;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+
+    /* ---------- Estado ---------- */
+    .estado {
+      text-align: center;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .estado small { display: block; font-weight: normal; font-size: 0.9rem; margin-top: 4px; }
+    .estado.esperando { background: #e8eef7; color: #2c4a73; }
+    .estado.casi      { background: #fff3cd; color: #7a5a00; }
+    .estado.lista     { background: #d4f5dc; color: #1e6b35; }
+    .estado.pasada    { background: #fbe0dd; color: #8c2a1f; }
+
+    /* ---------- Frasco ---------- */
+    .escena {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 12px;
+      margin: 8px 0 12px;
+    }
+
+    .frasco {
+      position: relative;
+      width: 150px;
+      height: 230px;
+      border: 4px solid #a9b9c4;
+      border-top: none;
+      border-radius: 0 0 28px 28px;
+      background: rgba(220, 235, 245, 0.35);
+      overflow: hidden;
+    }
+
+    .tapa {
+      position: absolute;
+      top: -14px;
+      left: -10px;
+      right: -10px;
+      height: 12px;
+      background: #8b6b4a;
+      border-radius: 6px;
+    }
+
+    .masa {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 30%;
+      background: #f3e6cc;
+      border-radius: 50% 50% 0 0 / 14px 14px 0 0;
+      transition: background 0.3s;
+    }
+
+    .burbuja {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(180, 150, 110, 0.5);
+      animation: subir linear forwards;
+    }
+
+    @keyframes subir {
+      from { transform: translateY(0);      opacity: 1; }
+      to   { transform: translateY(-60px);  opacity: 0; }
+    }
+
+    .marca {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 2px dashed;
+      font-size: 0.7rem;
+      padding-left: 4px;
+    }
+    .marca.inicio { border-color: #8a7a6a; color: #8a7a6a; }
+    .marca.doble  { border-color: #1e6b35; color: #1e6b35; }
+
+    .volumen {
+      font-size: 2rem;
+      font-weight: 800;
+      min-width: 70px;
+    }
+    .volumen small { display: block; font-size: 0.8rem; font-weight: normal; color: #8a7a6a; }
+
+    /* ---------- Línea de tiempo ---------- */
+    .barra {
+      position: relative;
+      height: 14px;
+      border-radius: 7px;
+      background: #e8eef7;
+      margin: 20px 0 6px;
+    }
+    .barra .ventana {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: #9fdcae;
+      border-radius: 7px;
+    }
+    .barra .pico {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      width: 4px;
+      margin-left: -2px;
+      background: #1e6b35;
+      border-radius: 2px;
+    }
+    .barra .cursor {
+      position: absolute;
+      top: -8px;
+      width: 0;
+      height: 0;
+      margin-left: -8px;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 10px solid #b5651d;
+    }
+    .reloj {
+      text-align: center;
+      font-size: 0.95rem;
+      color: #8a7a6a;
+    }
+
+    input[type="range"] { padding: 0; margin-top: 8px; }
+
+    /* ---------- Horarios ---------- */
+    .horarios { list-style: none; padding: 0; margin: 0; }
+    .horarios li {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0e8dc;
+    }
+    .horarios li:last-child { border-bottom: none; }
+    .horarios .h { font-weight: 700; }
+
+    .nota { font-size: 0.8rem; color: #8a7a6a; text-align: center; }
+
+    .oculto { display: none; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>🍞 Mi Masa Madre</h1>
+
+    <!-- ===== Formulario ===== -->
+    <form class="card" id="formulario">
+      <label for="hora">Hora de la alimentación</label>
+      <input type="datetime-local" id="hora" required>
+
+      <label for="mm">Masa madre inicial <span class="ayuda">(gramos)</span></label>
+      <input type="number" id="mm" inputmode="decimal" min="1" value="25" required>
+
+      <div class="fila">
+        <div>
+          <label for="harina">Harina <span class="ayuda">(g)</span></label>
+          <input type="number" id="harina" inputmode="decimal" min="0" value="50" required>
+        </div>
+        <div>
+          <label for="agua">Agua <span class="ayuda">(g)</span></label>
+          <input type="number" id="agua" inputmode="decimal" min="0" value="50" required>
+        </div>
+      </div>
+
+      <label for="temp">Temperatura de tu cocina <span class="ayuda">(°C)</span></label>
+      <input type="number" id="temp" inputmode="decimal" min="10" max="35" step="0.5" value="24" required>
+
+      <p class="error" id="error"></p>
+      <button type="submit">Calcular</button>
+    </form>
+
+    <!-- ===== Resultado ===== -->
+    <section class="card oculto" id="resultado">
+      <div class="estado" id="estado"></div>
+
+      <div class="escena">
+        <div class="frasco" id="frasco">
+          <div class="masa" id="masa"></div>
+          <div class="marca doble" id="marcaDoble">2x</div>
+          <div class="marca inicio" id="marcaInicio">inicio</div>
+        </div>
+        <div class="volumen" id="volumen">1.0x<small>volumen</small></div>
+      </div>
+
+      <div class="barra" id="barra">
+        <div class="ventana" id="barraVentana"></div>
+        <div class="pico" id="barraPico"></div>
+        <div class="cursor" id="barraCursor"></div>
+      </div>
+      <p class="reloj" id="reloj"></p>
+
+      <input type="range" id="slider" min="0" max="1000" value="0" aria-label="Mover en el tiempo">
+      <button type="button" class="secundario" id="btnAnimar">▶ Ver animación del ciclo</button>
+      <button type="button" class="secundario" id="btnAhora">🕒 Volver a ahora</button>
+    </section>
+
+    <section class="card oculto" id="tarjetaHorarios">
+      <ul class="horarios">
+        <li><span>Proporción</span><span class="h" id="hProporcion"></span></li>
+        <li><span>🟡 Ya se puede usar</span><span class="h" id="hInicio"></span></li>
+        <li><span>🟢 Pico (punto ideal)</span><span class="h" id="hPico"></span></li>
+        <li><span>🔴 Úsala antes de</span><span class="h" id="hFin"></span></li>
+      </ul>
+      <p class="nota">Estimación para harina blanca y masa madre madura. Confírmalo viendo que duplicó su volumen y tiene burbujas.</p>
+    </section>
+  </main>
+
+  <script>
+    // ================== Modelo (ver docs/07-modelo-de-calculo.md) ==================
+    var HORA_MS = 60 * 60 * 1000;
+    var VOLUMEN_PICO = 2.2;   // cuánto crece en el pico (x veces)
+
+    // Horas hasta el pico según dilución y temperatura
+    function horasAlPico(mm, alimento, temp) {
+      var dilucion = (mm + alimento) / mm;               // ej. 1:2:2 → 5
+      var horas24 = 2 + 2.3 * Math.log2(dilucion);       // a 24 °C
+      var factorTemp = Math.pow(2, (24 - temp) / 8);     // 2x cada 8 °C
+      return horas24 * factorTemp;
+    }
+
+    // Volumen (1x = recién alimentada) a las "h" horas, con pico en "pico" horas
+    function volumenEn(h, pico) {
+      if (h <= 0) return 1;
+      if (h <= pico) {
+        var x = h / pico;
+        var curva = x * x * (3 - 2 * x);                 // arranque lento, sube, se aplana
+        return 1 + (VOLUMEN_PICO - 1) * curva;
+      }
+      // Después del pico: baja poco a poco hasta ~1.3x en 8 horas
+      var caida = Math.min(1, (h - pico) / 8);
+      return VOLUMEN_PICO - (VOLUMEN_PICO - 1.3) * caida;
+    }
+
+    // ================== Estado de la app ==================
+    var datos = null;          // { inicio, pico, ventanaIni, ventanaFin, fin }
+    var horaVista = null;      // momento (ms) que muestra el frasco
+    var animando = false;
+    var ultimoCuadro = 0;
+
+    var $ = function (id) { return document.getElementById(id); };
+
+    // Valor por defecto: ahora
+    function aInputFecha(d) {
+      var p = function (n) { return String(n).padStart(2, "0"); };
+      return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
+             "T" + p(d.getHours()) + ":" + p(d.getMinutes());
+    }
+    $("hora").value = aInputFecha(new Date());
+
+    function formatoHora(ms) {
+      var d = new Date(ms);
+      var hoy = new Date();
+      var texto = d.toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
+      if (d.toDateString() !== hoy.toDateString()) {
+        texto = d.toLocaleDateString("es", { weekday: "short" }) + " " + texto;
+      }
+      return texto;
+    }
+
+    function formatoDuracion(horas) {
+      var h = Math.floor(horas);
+      var m = Math.round((horas - h) * 60);
+      if (m === 60) { h++; m = 0; }
+      return h > 0 ? h + " h " + m + " min" : m + " min";
+    }
+
+    // ================== Formulario ==================
+    $("formulario").addEventListener("submit", function (e) {
+      e.preventDefault();
+      $("error").textContent = "";
+
+      var inicio = new Date($("hora").value).getTime();
+      var mm = parseFloat($("mm").value);
+      var harina = parseFloat($("harina").value);
+      var agua = parseFloat($("agua").value);
+      var temp = parseFloat($("temp").value);
+
+      if (isNaN(inicio) || !(mm > 0) || !(harina + agua > 0) || isNaN(temp)) {
+        $("error").textContent = "Revisa los datos: todos los campos son obligatorios y la masa madre debe ser mayor a 0.";
+        return;
+      }
+
+      var pico = horasAlPico(mm, harina + agua, temp);
+      datos = {
+        inicio: inicio,
+        picoHoras: pico,
+        pico: inicio + pico * HORA_MS,
+        ventanaIni: inicio + pico * 0.75 * HORA_MS,
+        ventanaFin: inicio + (pico + 1.5) * HORA_MS,
+        fin: inicio + (pico + 4) * HORA_MS        // fin de la línea de tiempo
+      };
+
+      // Horarios
+      var r = function (n) { return Math.round((n / mm) * 10) / 10; };
+      $("hProporcion").textContent = "1 : " + r(harina) + " : " + r(agua);
+      $("hInicio").textContent = formatoHora(datos.ventanaIni);
+      $("hPico").textContent = formatoHora(datos.pico) + " (" + formatoDuracion(pico) + ")";
+      $("hFin").textContent = formatoHora(datos.ventanaFin);
+
+      // Línea de tiempo
+      var total = datos.fin - datos.inicio;
+      $("barraVentana").style.left = ((datos.ventanaIni - datos.inicio) / total * 100) + "%";
+      $("barraVentana").style.width = ((datos.ventanaFin - datos.ventanaIni) / total * 100) + "%";
+      $("barraPico").style.left = ((datos.pico - datos.inicio) / total * 100) + "%";
+
+      // Marcas en el frasco
+      posicionarMarcas();
+
+      $("resultado").classList.remove("oculto");
+      $("tarjetaHorarios").classList.remove("oculto");
+
+      animarCiclo();   // al calcular, mostramos el ciclo completo una vez
+      $("resultado").scrollIntoView({ behavior: "smooth" });
+    });
+
+    // ================== Dibujo ==================
+    // 1x ocupa 30% del frasco; el máximo dibujable (2.6x) llena el frasco
+    var ALTURA_1X = 30;
+    function alturaPara(vol) { return Math.min(100, ALTURA_1X * vol); }
+
+    function posicionarMarcas() {
+      $("marcaInicio").style.bottom = alturaPara(1) + "%";
+      $("marcaDoble").style.bottom = alturaPara(2) + "%";
+    }
+
+    function estadoEn(t) {
+      if (t < datos.ventanaIni) {
+        var falta = (datos.ventanaIni - t) / HORA_MS;
+        return { clase: "esperando", titulo: "⏳ Todavía no",
+                 detalle: "Estará lista en " + formatoDuracion(falta), color: "#f3e6cc" };
+      }
+      if (t < datos.pico - 0.25 * HORA_MS) {
+        return { clase: "casi", titulo: "🟡 Ya se puede usar",
+                 detalle: "Pan más suave. El pico es a las " + formatoHora(datos.pico), color: "#f1dcae" };
+      }
+      if (t <= datos.ventanaFin) {
+        var resta = (datos.ventanaFin - t) / HORA_MS;
+        return { clase: "lista", titulo: "🟢 ¡Úsala ahora!",
+                 detalle: "Está en su punto. Te quedan " + formatoDuracion(resta), color: "#ecd29a" };
+      }
+      return { clase: "pasada", titulo: "🔴 Ya pasó su punto",
+               detalle: "Aliméntala de nuevo antes de usarla", color: "#d9c7a5" };
+    }
+
+    function dibujar(t) {
+      horaVista = t;
+      var horas = (t - datos.inicio) / HORA_MS;
+      var vol = volumenEn(horas, datos.picoHoras);
+      var est = estadoEn(t);
+
+      $("masa").style.height = alturaPara(vol) + "%";
+      $("masa").style.background = est.color;
+      $("volumen").innerHTML = vol.toFixed(1) + "x<small>volumen</small>";
+
+      $("estado").className = "estado " + est.clase;
+      $("estado").innerHTML = est.titulo + "<small>" + est.detalle + "</small>";
+
+      var total = datos.fin - datos.inicio;
+      var pct = Math.max(0, Math.min(1, (t - datos.inicio) / total));
+      $("barraCursor").style.left = (pct * 100) + "%";
+      $("slider").value = Math.round(pct * 1000);
+
+      var esAhora = Math.abs(t - Date.now()) < 60 * 1000;
+      $("reloj").textContent = (esAhora ? "Ahora: " : "Viendo: ") + formatoHora(t) +
+        " · " + formatoDuracion(Math.max(0, horas)) + " desde que la alimentaste";
+    }
+
+    // ================== Burbujas ==================
+    // Más burbujas cuanto más rápido está creciendo (y algunas en el pico)
+    function crearBurbujas() {
+      if (!datos) return;
+      var horas = (horaVista - datos.inicio) / HORA_MS;
+      var actividad;
+      if (horas <= 0) actividad = 0.05;
+      else if (horas <= datos.picoHoras + 1.5) actividad = 0.15 + 0.85 * Math.min(1, horas / datos.picoHoras);
+      else actividad = 0.1;
+
+      if (Math.random() > actividad) return;
+
+      var masa = $("masa");
+      var b = document.createElement("div");
+      var tam = 4 + Math.random() * 10 * actividad;
+      b.className = "burbuja";
+      b.style.width = tam + "px";
+      b.style.height = tam + "px";
+      b.style.left = (5 + Math.random() * 85) + "%";
+      b.style.bottom = (Math.random() * 40) + "%";
+      b.style.animationDuration = (1.2 + Math.random() * 1.5) + "s";
+      masa.appendChild(b);
+      b.addEventListener("animationend", function () { b.remove(); });
+    }
+    setInterval(crearBurbujas, 120);
+
+    // ================== Animación del ciclo ==================
+    function animarCiclo() {
+      animando = true;
+      var duracion = 7000; // 7 segundos para todo el ciclo
+      var inicioAnim = null;
+
+      function paso(ts) {
+        if (!animando) return;
+        if (inicioAnim === null) inicioAnim = ts;
+        var p = Math.min(1, (ts - inicioAnim) / duracion);
+        dibujar(datos.inicio + p * (datos.fin - datos.inicio));
+        if (p < 1) {
+          requestAnimationFrame(paso);
+        } else {
+          // Al terminar, volvemos a la hora real
+          setTimeout(irAhora, 800);
+        }
+      }
+      requestAnimationFrame(paso);
+    }
+
+    function irAhora() {
+      animando = false;
+      dibujar(Date.now());
+    }
+
+    $("btnAnimar").addEventListener("click", animarCiclo);
+    $("btnAhora").addEventListener("click", irAhora);
+
+    $("slider").addEventListener("input", function () {
+      animando = false;
+      var p = this.value / 1000;
+      dibujar(datos.inicio + p * (datos.fin - datos.inicio));
+    });
+
+    // Actualiza cada minuto si estamos viendo "ahora"
+    setInterval(function () {
+      if (datos && !animando && Math.abs(horaVista - Date.now()) < 2 * 60 * 1000) {
+        dibujar(Date.now());
+      }
+    }, 30 * 1000);
+  </script>
+</body>
+</html>

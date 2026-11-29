@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Roadmap del curso</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fcf1ea;
+    --navy: #2e2f86;
+    --navy-edge: #5b5fc7;
+    --ink: #1f2047;
+    --text: #3b3d5c;
+    --coral: #f2666a;
+    --yellow: #fdd98c;
+    --blue: #64b5f6;
+    --green: #7fd6a6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1600px; height: 1000px; overflow: hidden; background: var(--bg); }
+  body { font-family: "Montserrat", system-ui, sans-serif; color: var(--text); position: relative; }
+  svg.stage { position: absolute; inset: 0; }
+
+  .title { position: absolute; left: 80px; top: 70px; }
+  .title h1 { font-size: 76px; line-height: 0.95; font-weight: 900; color: var(--navy); letter-spacing: -1px; }
+  .title p { margin-top: 18px; font-size: 26px; font-weight: 600; color: var(--ink); }
+  .title .tag { display: inline-block; margin-top: 14px; padding: 6px 14px; border-radius: 999px;
+    background: var(--navy); color: #fff; font-size: 16px; font-weight: 700; }
+
+  .info { position: absolute; width: 300px; }
+  .info .num { font-size: 15px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+  .info h2 { font-size: 26px; font-weight: 800; color: var(--ink); margin: 4px 0 10px; line-height: 1.1; }
+  .info ul { list-style: none; }
+  .info li { font-size: 17px; line-height: 1.45; font-weight: 500; padding-left: 16px; position: relative; }
+  .info li::before { content: ""; position: absolute; left: 0; top: 10px; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .5; }
+  .c1 .num { color: var(--coral); }
+  .c2 .num { color: #d9a12c; }
+  .c3 .num { color: #3a8fd6; }
+  .c4 .num { color: #3aa86f; }
+</style>
+</head>
+<body>
+<svg class="stage" viewBox="0 0 1600 1000" width="1600" height="1000">
+  <defs>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#d9cfc8"/>
+    </pattern>
+    <pattern id="lines" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="16" stroke="#cfc4bc" stroke-width="3"/>
+    </pattern>
+  </defs>
+
+  <!-- Decoración -->
+  <circle cx="1530" cy="40" r="120" fill="var(--yellow)" opacity=".8"/>
+  <rect x="1180" y="-40" width="260" height="140" fill="url(#lines)" opacity=".7"/>
+  <circle cx="1560" cy="760" r="150" fill="url(#dots)"/>
+  <circle cx="1620" cy="640" r="90" fill="var(--green)" opacity=".8"/>
+  <circle cx="60" cy="960" r="180" fill="url(#dots)"/>
+  <circle cx="300" cy="1010" r="70" fill="var(--blue)" opacity=".35"/>
+  <circle cx="610" cy="120" r="34" fill="none" stroke="var(--blue)" stroke-width="12" opacity=".4"/>
+  <circle cx="1030" cy="930" r="60" fill="none" stroke="var(--green)" stroke-width="16" opacity=".8"/>
+
+  <!-- Carretera -->
+  <g fill="none" stroke-linecap="round">
+    <path id="road" d="M -40 800 C 150 800, 250 560, 420 540 C 560 525, 560 220, 720 210 C 860 200, 860 820, 1020 820 C 1170 820, 1150 440, 1320 430 C 1450 425, 1500 420, 1660 420"
+      stroke="var(--navy-edge)" stroke-width="96"/>
+    <use href="#road" stroke="var(--navy)" stroke-width="80"/>
+    <use href="#road" stroke="#fff" stroke-width="4" stroke-dasharray="20 18"/>
+  </g>
+
+  <!-- Pines: línea + punto en la carretera -->
+  <g stroke-width="4" stroke-linecap="round">
+    <line x1="180" y1="640" x2="180" y2="740" stroke="var(--coral)"/>
+    <circle cx="180" cy="742" r="11" fill="var(--coral)"/>
+    <line x1="440" y1="640" x2="420" y2="545" stroke="#e7b44a"/>
+    <circle cx="420" cy="542" r="11" fill="#e7b44a"/>
+    <line x1="720" y1="320" x2="720" y2="215" stroke="var(--blue)"/>
+    <circle cx="720" cy="212" r="11" fill="var(--blue)"/>
+    <line x1="1290" y1="540" x2="1250" y2="480" stroke="#4fc286"/>
+    <circle cx="1248" cy="478" r="11" fill="#4fc286"/>
+  </g>
+
+  <!-- Clase 1: bombillo -->
+  <circle cx="180" cy="580" r="70" fill="var(--coral)"/>
+  <g transform="translate(180 580)" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -14 14 C -14 4 -24 -2 -24 -14 A 24 24 0 0 1 24 -14 C 24 -2 14 4 14 14 Z"/>
+    <line x1="-11" y1="22" x2="11" y2="22"/><line x1="-7" y1="30" x2="7" y2="30"/>
+    <line x1="0" y1="-50" x2="0" y2="-44"/><line x1="-34" y1="-36" x2="-30" y2="-32"/><line x1="34" y1="-36" x2="30" y2="-32"/>
+  </g>
+
+  <!-- Clase 2: código -->
+  <circle cx="450" cy="700" r="70" fill="var(--yellow)"/>
+  <g transform="translate(450 700)" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="-34" y="-26" width="68" height="52" rx="6"/>
+    <polyline points="-12,-8 -22,2 -12,12"/><polyline points="12,-8 22,2 12,12"/><line x1="4" y1="-12" x2="-4" y2="16"/>
+  </g>
+
+  <!-- Clase 3: ramas de git -->
+  <circle cx="720" cy="390" r="70" fill="var(--blue)"/>
+  <g transform="translate(720 390)" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round">
+    <circle cx="-14" cy="-26" r="8"/><circle cx="-14" cy="28" r="8"/><circle cx="18" cy="-10" r="8"/>
+    <line x1="-14" y1="-18" x2="-14" y2="20"/>
+    <path d="M 18 -2 C 18 14 -14 6 -14 18"/>
+  </g>
+
+  <!-- Clase 4: cohete -->
+  <circle cx="1310" cy="610" r="70" fill="var(--green)"/>
+  <g transform="translate(1310 610) rotate(45)" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 0 -36 C 14 -24 14 4 10 18 L -10 18 C -14 4 -14 -24 0 -36 Z"/>
+    <circle cx="0" cy="-12" r="6"/>
+    <path d="M -10 4 L -20 18 L -11 18"/><path d="M 10 4 L 20 18 L 11 18"/>
+    <line x1="-4" y1="26" x2="-4" y2="32"/><line x1="4" y1="26" x2="4" y2="34"/>
+  </g>
+
+  <!-- Iconos pequeños sobre la carretera -->
+  <g>
+    <circle cx="560" cy="380" r="30" fill="var(--blue)" stroke="var(--bg)" stroke-width="5"/>
+    <text x="560" y="388" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="20" fill="var(--ink)">AI</text>
+    <circle cx="905" cy="650" r="30" fill="var(--coral)" stroke="var(--bg)" stroke-width="5"/>
+    <text x="905" y="658" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="18" fill="#fff">PR</text>
+  </g>
+
+  <!-- Meta -->
+  <g transform="translate(1500 330)">
+    <line x1="0" y1="0" x2="0" y2="80" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M 0 0 L 48 12 L 0 26 Z" fill="var(--coral)"/>
+  </g>
+  <text x="1500" y="310" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="18" fill="var(--ink)">¡App publicada!</text>
+</svg>
+
+<div class="title">
+  <h1>ROADMAP<br>DEL CURSO</h1>
+  <p>Construir software con AI</p>
+  <span class="tag">4 clases · Proyecto guía: Mis Tareas</span>
+</div>
+
+<div class="info c1" style="left: 70px; top: 365px; width: 260px;">
+  <div class="num">Clase 1</div>
+  <h2>Introducción</h2>
+  <ul><li>Cómo funciona una app</li><li>Qué es Claude y un LLM</li><li>Chat vs. agente vs. harness</li></ul>
+</div>
+
+<div class="info c2" style="left: 330px; top: 790px; width: 290px;">
+  <div class="num">Clase 2</div>
+  <h2>Frontend + Backend</h2>
+  <ul><li>React y componentes</li><li>APIs y base de datos</li><li>Login con Supabase</li></ul>
+</div>
+
+<div class="info c3" style="left: 905px; top: 150px; width: 300px;">
+  <div class="num">Clase 3</div>
+  <h2>GitHub + Agentes</h2>
+  <ul><li>Ramas, commits y PRs</li><li>CLAUDE.md, skills y hooks</li><li>MCP y subagentes</li></ul>
+</div>
+
+<div class="info c4" style="left: 1170px; top: 700px; width: 330px;">
+  <div class="num">Clase 4</div>
+  <h2>Flujo + Deploy</h2>
+  <ul><li>Planear → construir → revisar</li><li>Buenas prácticas y riesgos</li><li>Publicar en Vercel</li></ul>
+</div>
+</body>
+</html>

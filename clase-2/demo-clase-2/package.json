@@ -1,0 +1,20 @@
+{
+  "name": "mis-tareas",
+  "private": true,
+  "description": "Mis Tareas: monorepo con backend (Express + SQLite), frontend (React + Vite) y pruebas (Playwright). Backend y frontend se arrancan por separado.",
+  "workspaces": [
+    "backend",
+    "frontend",
+    "tests"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev -w backend",
+    "dev:frontend": "npm run dev -w frontend",
+    "db:reset": "npm run db:reset -w backend",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm test -w tests"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  // Node 24 ejecuta TypeScript directo (borra los tipos al cargar el archivo).
+  // tsc solo revisa los tipos: `npm run typecheck`. No genera archivos .js.
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules"]
+}

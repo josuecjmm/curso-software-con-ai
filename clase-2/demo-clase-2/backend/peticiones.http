@@ -1,0 +1,56 @@
+### Probar la API desde VS Code (extensión "REST Client") o copiar a curl / Postman.
+@api = http://localhost:3001/api
+
+### ¿Está vivo el servidor?
+GET {{api}}/salud
+
+### Usuarios
+GET {{api}}/usuarios
+
+### Crear un usuario (el apellido es opcional; el email no se puede repetir → 409)
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+  "nombre": "Marta",
+  "apellido": "Gómez",
+  "email": "marta@ejemplo.com"
+}
+
+### Tareas de todos los usuarios
+GET {{api}}/tareas
+
+### Tareas de Ana (usuario 1)
+GET {{api}}/tareas?usuarioId=1
+
+### Crear una tarea con etiquetas "trabajo" (2) y "urgente" (4)
+POST {{api}}/tareas
+Content-Type: application/json
+
+{
+  "usuarioId": 1,
+  "titulo": "Tarea creada desde la API",
+  "prioridad": "alta",
+  "etiquetas": [2, 4]
+}
+
+### Marcarla como hecha (cambia el id por el que te devolvió el POST)
+### PUT reemplaza la tarea completa: se mandan todos los campos, no solo el que cambia.
+PUT {{api}}/tareas/6
+Content-Type: application/json
+
+{
+  "titulo": "Tarea creada desde la API",
+  "hecha": true,
+  "prioridad": "alta",
+  "etiquetas": [2, 4]
+}
+
+### Borrarla
+DELETE {{api}}/tareas/6
+
+### Error a propósito: título vacío → 400
+POST {{api}}/tareas
+Content-Type: application/json
+
+{ "usuarioId": 1, "titulo": "" }

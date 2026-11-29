@@ -1,0 +1,34 @@
+{
+  "name": "mis-tareas-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "API de Mis Tareas (Express + TypeScript) con su base de datos SQLite",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    "./types/*": "./types/*",
+    "./constants/*": "./constants/*"
+  },
+  "scripts": {
+    "dev": "node --watch server.ts",
+    "start": "node server.ts",
+    "typecheck": "tsc",
+    "db:migrate": "node database/migrate.ts up",
+    "db:rollback": "node database/migrate.ts down",
+    "db:status": "node database/migrate.ts status",
+    "db:seed": "node database/seed.ts",
+    "db:reset": "node database/reset.ts",
+    "db:explorar": "node database/explorar.ts",
+    "db:sql": "node database/consulta.ts"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2"
+  }
+}
