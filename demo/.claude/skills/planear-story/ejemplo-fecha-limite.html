@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planeación · Fecha límite en las tareas</title>
+<style>
+  :root {
+    --fondo: #fcf1ea; --tarjeta: #ffffff; --navy: #2e2f86; --tinta: #1f2047; --texto: #3b3d5c;
+    --tenue: #5d5e78; --coral: #f2666a; --coral-oscuro: #b42d33; --amarillo: #fdd98c;
+    --verde: #7fd6a6; --azul: #64b5f6; --borde: #e6dcd5;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--fondo); color: var(--texto); line-height: 1.5; }
+  h1, h2, h3 { color: var(--navy); margin: 0 0 8px; line-height: 1.2; }
+  h1 { font-size: 30px; } h2 { font-size: 22px; margin-top: 4px; } h3 { font-size: 17px; }
+  :focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; border-radius: 6px; }
+  code { background: #f3ebe5; padding: 1px 6px; border-radius: 6px; font-size: 0.92em; }
+  .pagina { max-width: 1120px; margin: 0 auto; padding: 32px 20px 80px; display: grid; gap: 22px; }
+  .tarjeta { background: var(--tarjeta); border-radius: 24px; padding: 26px 28px; box-shadow: 0 6px 0 var(--borde); }
+  .aviso { background: #fff7e0; border: 2px solid var(--amarillo); border-radius: 14px; padding: 10px 14px; font-size: 14px; }
+  .indice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .indice a { color: var(--navy); background: #eceafc; padding: 4px 12px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 14px; }
+  .etiqueta { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #eceafc; color: var(--navy); vertical-align: middle; }
+  .etiqueta.decidir { background: #fde4e4; color: var(--coral-oscuro); }
+  .historia { font-size: 18px; border-left: 5px solid var(--navy); padding: 6px 0 6px 16px; margin: 14px 0; color: var(--tinta); }
+  .dos-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 860px) { .dos-columnas { grid-template-columns: 1fr; } }
+  ul.reglas { padding-left: 20px; margin: 8px 0; } ul.reglas li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+  th { background: #f6efe9; color: var(--tinta); font-weight: 700; }
+
+  /* ---------- Fecha límite: chip compartido ---------- */
+  .vence { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; background: #f3ebe5; color: var(--tenue); }
+  .vence.vencida { background: #fde4e4; color: var(--coral-oscuro); }
+  .vence.hoy { background: #fff1c9; color: #7a5200; }
+  .vence.pronto { background: #eceafc; color: var(--navy); }
+  .vence.hecha { background: #f1f1f4; color: var(--tenue); font-weight: 600; }
+
+  /* ---------- Maquetas ---------- */
+  .opcion-diseno { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 900px) { .opcion-diseno { grid-template-columns: 1fr; } }
+  .letra-opcion { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 800; margin-right: 8px; }
+  .pestana { display: inline-block; background: #fff; border: 2px solid var(--borde); border-bottom: 0; border-radius: 12px 12px 0 0; padding: 4px 14px; font-size: 13px; font-weight: 700; color: var(--tinta); margin-left: 14px; }
+  .maqueta { border: 2px solid var(--borde); border-radius: 18px; background: var(--fondo); }
+  .maqueta-encabezado { background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-radius: 16px 16px 0 0; }
+  .maqueta-encabezado .marca { font-weight: 800; font-size: 19px; }
+  .maqueta-encabezado .usuario { background: #fff; color: var(--tinta); border-radius: 10px; padding: 4px 12px; font-weight: 700; font-size: 14px; }
+  .maqueta-cuerpo { padding: 16px 18px 20px; display: grid; gap: 12px; }
+  .formulario-maqueta { display: grid; gap: 10px; background: #fff; border: 2px solid var(--borde); border-radius: 14px; padding: 12px; }
+  .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+  .campo { display: grid; gap: 4px; font-weight: 700; color: var(--tinta); font-size: 14px; flex: 1 1 180px; }
+  .campo input { font: inherit; font-weight: 400; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--borde); }
+  .campo input[aria-invalid="true"] { border-color: var(--coral-oscuro); }
+  .campo.fecha { flex: 0 1 170px; }
+  .boton-agregar { background: var(--navy); color: #fff; border: 0; border-radius: 10px; padding: 9px 16px; font: inherit; font-weight: 800; cursor: pointer; }
+  .error-campo { color: var(--coral-oscuro); font-weight: 600; font-size: 13px; min-height: 1.2em; margin: 0; }
+  .filtros { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filtros button { font: inherit; font-size: 13px; font-weight: 700; border: 2px solid var(--navy); color: var(--navy); background: #fff; border-radius: 999px; padding: 3px 11px; cursor: pointer; }
+  .filtros button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+  .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .tarea { display: flex; align-items: center; gap: 10px; background: #fff; border: 2px solid var(--borde); border-radius: 12px; padding: 8px 12px; }
+  .tarea input { width: 20px; height: 20px; accent-color: var(--navy); margin: 0; flex: none; }
+  .tarea label { flex: 1; min-width: 0; color: var(--tinta); font-weight: 600; }
+  .tarea.hecha label { text-decoration: line-through; color: var(--tenue); font-weight: 400; }
+  .vacio { color: var(--tenue); text-align: center; margin: 6px 0; }
+  .titulo-grupo { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--tenue); margin: 6px 0 0; }
+  .titulo-grupo.vencida { color: var(--coral-oscuro); }
+  .pros-contras { font-size: 14px; } .pros-contras h3 { margin-top: 12px; }
+  .pros-contras ul { padding-left: 18px; margin: 4px 0; }
+  .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Opción B: atajos de fecha */
+  .atajos { border: 0; padding: 0; margin: 0; display: flex; gap: 6px; flex-wrap: wrap; }
+  .atajos legend { font-weight: 700; color: var(--tinta); font-size: 14px; padding: 0; margin-bottom: 4px; }
+  .atajo { display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--borde); border-radius: 999px; padding: 3px 11px 3px 8px; font-size: 13px; font-weight: 700; color: var(--tinta); cursor: pointer; background: #fff; }
+  .atajo:has(input:checked) { border-color: var(--navy); background: #eceafc; }
+  .atajo:has(input:focus-visible) { outline: 3px solid var(--navy); outline-offset: 2px; }
+  .atajo input { accent-color: var(--navy); margin: 0; }
+  .atajo .detalle { font-weight: 500; color: var(--tenue); }
+
+  /* Opción C: barra de color y frase detectada */
+  .lista.con-barra .tarea { border-left-width: 7px; }
+  .lista.con-barra .tarea.vencida { border-left-color: var(--coral); }
+  .lista.con-barra .tarea.hoy { border-left-color: var(--amarillo); }
+  .lista.con-barra .tarea.pronto { border-left-color: var(--azul); }
+  .detectada { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--tenue); min-height: 28px; margin: 0; }
+  .detectada .boton-texto { font: inherit; font-size: 13px; font-weight: 700; color: var(--navy); background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 0; }
+  .pista { font-size: 13px; color: var(--tenue); margin: 0; }
+
+  /* ---------- Criterios ---------- */
+  ol.criterios { padding-left: 0; list-style: none; counter-reset: criterio; display: grid; gap: 10px; margin: 0; }
+  ol.criterios li.gwt { counter-increment: criterio; background: #fbf8f5; border: 1px solid var(--borde); border-radius: 12px; padding: 10px 14px 10px 52px; position: relative; }
+  ol.criterios li.gwt::before { content: "AC" counter(criterio); position: absolute; left: 10px; top: 10px; font-weight: 800; font-size: 12px; color: var(--navy); background: #eceafc; border-radius: 8px; padding: 2px 6px; }
+  ol.criterios li.apagado { color: var(--tenue); background: #f6f3f0; text-decoration: line-through; }
+  ol.criterios li.apagado b { color: var(--tenue); }
+  ol.criterios li.grupo { padding-top: 6px; }
+  .gwt b { color: var(--tinta); }
+
+  /* ---------- Decisiones ---------- */
+  .decisiones { display: grid; gap: 16px; }
+  .decisiones fieldset { border: 2px solid var(--borde); border-radius: 14px; padding: 12px 16px; margin: 0; }
+  .decisiones legend { font-weight: 800; color: var(--navy); padding: 0 6px; }
+  .opcion-radio { display: flex; gap: 8px; align-items: baseline; margin: 6px 0; }
+  textarea { width: 100%; min-height: 80px; font: inherit; padding: 10px; border-radius: 10px; border: 2px solid var(--borde); }
+  .boton-principal { background: var(--navy); color: #fff; border: 0; border-radius: 12px; padding: 12px 20px; font: inherit; font-weight: 800; cursor: pointer; }
+  pre.resumen { background: #1f2047; color: #f3f1ff; padding: 16px; border-radius: 14px; white-space: pre-wrap; font-size: 13px; max-height: 340px; overflow: auto; }
+</style>
+</head>
+<body>
+<main class="pagina">
+
+  <header class="tarjeta">
+    <span class="etiqueta">Planeación · story ficticia de ejemplo</span>
+    <h1 style="margin-top:10px">Fecha límite en las tareas</h1>
+    <p>Página temporal para decidir cómo se ve y cómo se comporta la fecha límite de las tareas de <b>Mis Tareas</b>. Los tres prototipos son interactivos: agrega tareas con fecha, márcalas como hechas y usa los filtros.</p>
+    <p class="aviso">Es un ejemplo inventado para la clase. Los prototipos calculan "hoy" con la fecha de tu computadora (<b id="hoy-texto"></b>) y usan tareas de prueba de Ana. Esto no es el código final.</p>
+    <nav class="indice" aria-label="Secciones">
+      <a href="#story">1 · Story</a><a href="#reglas">2 · Cómo se muestra la fecha</a><a href="#opciones">3 · Las 3 opciones</a>
+      <a href="#criterios">4 · Acceptance criteria</a><a href="#tecnico">5 · Notas técnicas y pruebas</a><a href="#decisiones">6 · Tus decisiones</a>
+    </nav>
+  </header>
+
+  <!-- 1 · Story -->
+  <section class="tarjeta" id="story" aria-labelledby="titulo-story">
+    <span class="etiqueta">Story · MT-? · Base de datos + Backend + Frontend</span>
+    <h2 id="titulo-story">Ponerle fecha límite a una tarea y ver cuáles vencen pronto</h2>
+    <p class="historia"><b>Como</b> persona que usa Mis Tareas, <b>quiero</b> ponerle una fecha límite opcional a mis tareas y ver de un vistazo cuáles vencen hoy o ya vencieron, <b>para</b> hacer primero lo urgente y no olvidar pagos ni entregas.</p>
+    <div class="dos-columnas">
+      <div>
+        <h3>Contexto</h3>
+        <ul class="reglas">
+          <li>Hoy una tarea tiene título, prioridad, etiquetas y si está hecha. No tiene fecha.</li>
+          <li>La prioridad dice qué tan importante es, pero no <i>cuándo</i> hay que hacerla: "Pagar el internet" es alta todo el mes.</li>
+          <li>Cambia las tres capas: una columna nueva en <code>tareas</code>, el campo en la API y la pantalla.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Alcance</h3>
+        <ul class="reglas">
+          <li>Migración nueva con la columna <code>fecha_limite</code> (opcional).</li>
+          <li><code>fechaLimite</code> en <code>POST</code>, <code>PUT</code> y <code>GET /api/tareas</code>, con su validación.</li>
+          <li>Elegir la fecha al crear la tarea y verla en la lista (diseño según la opción elegida).</li>
+          <li>Pruebas de la API y de la pantalla.</li>
+        </ul>
+        <h3>Fuera de alcance</h3>
+        <ul class="reglas">
+          <li>Recordatorios, notificaciones o correos.</li>
+          <li>Hora de vencimiento (solo el día).</li>
+          <li>Tareas que se repiten y cambiar la fecha de una tarea que ya existe (otra story).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · Reglas -->
+  <section class="tarjeta" id="reglas" aria-labelledby="titulo-reglas">
+    <h2 id="titulo-reglas">Cómo se muestra la fecha límite</h2>
+    <div class="dos-columnas">
+      <ul class="reglas">
+        <li><b>Opcional:</b> una tarea sin fecha no muestra nada.</li>
+        <li><b>Cuánto falta, no la fecha:</b> "Vence hoy", "Vence mañana", y para los próximos 6 días <span class="etiqueta decidir">Decidir</span> "Vence en 3 días" o "Vence el lunes".</li>
+        <li><b>Desde 7 días:</b> la fecha corta, "Vence el 14 dic".</li>
+        <li><b>Vencida:</b> si ya pasó y sigue pendiente, "Venció ayer" o "Venció hace 3 días", en rojo.</li>
+        <li><b>Hecha:</b> deja de avisar. Solo muestra la fecha, en gris.</li>
+      </ul>
+      <div>
+        <h3>Colores</h3>
+        <p style="font-size:14px;margin:0 0 6px">El color ayuda, pero nunca es la única señal: el texto siempre dice el estado.</p>
+        <p style="display:flex;gap:6px;flex-wrap:wrap;margin:0">
+          <span class="vence vencida">Vencida</span><span class="vence hoy">Hoy</span><span class="vence pronto">1 o 2 días</span><span class="vence">Más adelante</span><span class="vence hecha">Hecha</span>
+        </p>
+      </div>
+    </div>
+    <h3 style="margin-top:16px">Ejemplos (se calculan en vivo con tus decisiones)</h3>
+    <table>
+      <thead><tr><th>Fecha límite</th><th>Estado de la tarea</th><th>Se muestra</th></tr></thead>
+      <tbody id="tabla-ejemplos"></tbody>
+    </table>
+    <h3 style="margin-top:16px">Solo para la opción C: frases que entiende</h3>
+    <table>
+      <thead><tr><th>Escribe</th><th>Título que se guarda</th><th>Fecha límite</th></tr></thead>
+      <tbody id="tabla-frases"></tbody>
+    </table>
+  </section>
+
+  <!-- 3 · Opciones -->
+  <section class="tarjeta" id="opciones" aria-labelledby="titulo-opciones">
+    <h2 id="titulo-opciones">Las 3 opciones de diseño</h2>
+    <p>Las tres guardan lo mismo; lo que cambia es cómo se elige la fecha y cómo se ve la lista. Pruébalas con el mouse y solo con el teclado.</p>
+
+    <article class="opcion-diseno" style="margin-top:22px" aria-labelledby="titulo-a">
+      <div>
+        <h3 id="titulo-a"><span class="letra-opcion" aria-hidden="true">A</span>Campo de fecha y chip en cada tarea</h3>
+        <span class="pestana" id="pestana-a" title="Título de la pestaña"></span>
+        <div class="maqueta">
+          <div class="maqueta-encabezado"><span class="marca">✅ Mis Tareas</span><span class="usuario">Ana</span></div>
+          <div class="maqueta-cuerpo">
+            <form class="formulario-maqueta" id="formulario-a" novalidate aria-label="Agregar tarea, opción A">
+              <div class="fila">
+                <label class="campo">Nueva tarea<input name="titulo" autocomplete="off" placeholder="Ej.: Pagar la luz…" aria-describedby="error-a"></label>
+                <label class="campo fecha">Fecha límite (opcional)<input name="fecha" type="date"></label>
+                <button class="boton-agregar" type="submit">Agregar</button>
+              </div>
+              <p class="error-campo" id="error-a" role="alert"></p>
+            </form>
+            <div class="filtros" id="filtros-a" role="group" aria-label="Filtrar tareas, opción A"></div>
+            <div id="lista-a"></div>
+          </div>
+        </div>
+      </div>
+      <div class="pros-contras">
+        <p>Al lado del título hay un campo de fecha del navegador. Cada tarea con fecha muestra un chip de color con cuánto falta.</p>
+        <h3>A favor</h3>
+        <ul><li>La opción con menos código: el <code>&lt;input type="date"&gt;</code> ya es accesible y funciona con teclado.</li><li>Fácil de probar con Playwright (<code>fill("2026-12-10")</code>).</li><li>La lista se ve casi igual que hoy.</li></ul>
+        <h3>En contra</h3>
+        <ul><li>Elegir "mañana" lleva varios clics en el calendario del navegador.</li><li>El calendario se ve distinto en cada navegador.</li></ul>
+      </div>
+    </article>
+
+    <article class="opcion-diseno" style="margin-top:34px" aria-labelledby="titulo-b">
+      <div>
+        <h3 id="titulo-b"><span class="letra-opcion" aria-hidden="true">B</span>Atajos de fecha y lista agrupada</h3>
+        <span class="pestana" id="pestana-b" title="Título de la pestaña"></span>
+        <div class="maqueta">
+          <div class="maqueta-encabezado"><span class="marca">✅ Mis Tareas</span><span class="usuario">Ana</span></div>
+          <div class="maqueta-cuerpo">
+            <form class="formulario-maqueta" id="formulario-b" novalidate aria-label="Agregar tarea, opción B">
+              <div class="fila">
+                <label class="campo">Nueva tarea<input name="titulo" autocomplete="off" placeholder="Ej.: Pagar la luz…" aria-describedby="error-b"></label>
+                <button class="boton-agregar" type="submit">Agregar</button>
+              </div>
+              <fieldset class="atajos" id="atajos-b"><legend>Fecha límite</legend></fieldset>
+              <label class="campo fecha" id="otra-fecha-b" hidden>Elegir fecha<input name="otraFecha" type="date"></label>
+              <p class="error-campo" id="error-b" role="alert"></p>
+            </form>
+            <div class="filtros" id="filtros-b" role="group" aria-label="Filtrar tareas, opción B"></div>
+            <div id="lista-b"></div>
+          </div>
+        </div>
+      </div>
+      <div class="pros-contras">
+        <p>Debajo del título hay atajos: Sin fecha, Hoy, Mañana, En una semana y Otra fecha. La lista se agrupa en Vencidas, Hoy, Próximas, Sin fecha y Hechas.</p>
+        <h3>A favor</h3>
+        <ul><li>Lo más común (hoy, mañana) se elige con un clic.</li><li>Los grupos muestran lo urgente arriba sin leer cada tarea.</li><li>Los atajos son radios normales: teclado y lector de pantalla sin trabajo extra.</li></ul>
+        <h3>En contra</h3>
+        <ul><li>El formulario crece una fila.</li><li>Con grupos, el orden de la lista ya no es "la más nueva primero".</li></ul>
+      </div>
+    </article>
+
+    <article class="opcion-diseno" style="margin-top:34px" aria-labelledby="titulo-c">
+      <div>
+        <h3 id="titulo-c"><span class="letra-opcion" aria-hidden="true">C</span>La fecha se escribe en el título</h3>
+        <span class="pestana" id="pestana-c" title="Título de la pestaña"></span>
+        <div class="maqueta">
+          <div class="maqueta-encabezado"><span class="marca">✅ Mis Tareas</span><span class="usuario">Ana</span></div>
+          <div class="maqueta-cuerpo">
+            <form class="formulario-maqueta" id="formulario-c" novalidate aria-label="Agregar tarea, opción C">
+              <div class="fila">
+                <label class="campo">Nueva tarea<input name="titulo" autocomplete="off" placeholder="Ej.: Pagar la luz el viernes…" aria-describedby="detectada-c error-c"></label>
+                <button class="boton-agregar" type="submit">Agregar</button>
+              </div>
+              <p class="pista">Prueba: "Pagar la luz el viernes", "Llamar al banco mañana", "Entregar el informe en 3 días", "Cumpleaños de Luis 24/12".</p>
+              <p class="detectada" id="detectada-c" role="status"></p>
+              <p class="error-campo" id="error-c" role="alert"></p>
+            </form>
+            <div class="filtros" id="filtros-c" role="group" aria-label="Filtrar tareas, opción C"></div>
+            <div id="lista-c"></div>
+          </div>
+        </div>
+      </div>
+      <div class="pros-contras">
+        <p>No hay campo de fecha: se escribe en el título ("mañana", "el viernes", "en 3 días", "24/12"). Antes de agregar, avisa qué fecha entendió y se puede deshacer con "No es una fecha". Cada tarea lleva una barra de color a la izquierda.</p>
+        <h3>A favor</h3>
+        <ul><li>La más rápida: escribir y Enter.</li><li>Se siente moderna y es la mejor demo para la clase.</li></ul>
+        <h3>En contra</h3>
+        <ul><li>La opción con más código y más casos raros: "Comprar pan de mañana" no es una fecha.</li><li>Solo entiende español y las frases que programemos.</li><li>Hay que hacer visible lo que entendió, o la persona se sorprende.</li></ul>
+      </div>
+    </article>
+  </section>
+
+  <!-- 4 · Criterios -->
+  <section class="tarjeta" id="criterios" aria-labelledby="titulo-criterios">
+    <h2 id="titulo-criterios">Acceptance criteria</h2>
+    <p>Se actualizan con lo que elijas en la sección 6. Los marcados con <span class="etiqueta decidir">Decidir</span> se tachan si los apagas.</p>
+    <ol class="criterios" id="lista-criterios"></ol>
+  </section>
+
+  <!-- 5 · Técnico -->
+  <section class="tarjeta" id="tecnico" aria-labelledby="titulo-tecnico">
+    <h2 id="titulo-tecnico">Notas técnicas y plan de pruebas</h2>
+    <div class="dos-columnas">
+      <div>
+        <h3>Base de datos y backend</h3>
+        <ul class="reglas">
+          <li><code>database/migrations/007_agregar_fecha_limite_a_tareas.sql</code>: <code>ALTER TABLE tareas ADD COLUMN fecha_limite TEXT CHECK (fecha_limite IS NULL OR date(fecha_limite) = fecha_limite)</code>. NULLABLE: las tareas que ya existen quedan sin fecha. Su <code>-- down</code> borra la columna.</li>
+          <li><code>types/api.types.ts</code>: <code>fechaLimite: string | null</code> en <code>Tarea</code>, <code>NuevaTareaInput</code> y <code>TareaActualizadaInput</code>. <code>types/db.types.ts</code>: <code>fecha_limite</code> en <code>TareaFila</code>.</li>
+          <li><code>constants/regex.ts</code>: <code>FECHA_PATTERN</code> (AAAA-MM-DD). <code>constants/http.ts</code>: <code>ERROR_MESSAGES.FECHA_LIMITE_INVALIDA</code>.</li>
+          <li><code>lib/validation/tareas.validation.ts</code>: <code>validarFechaLimite</code>. Opcional en POST (por defecto <code>null</code>), obligatoria en PUT (string o <code>null</code>). Rechaza fechas que no existen, como 2026-02-30.</li>
+          <li><code>models/tareas.model.ts</code>: <code>tareas.fecha_limite</code> en <code>SELECT_TAREAS</code>, en <code>aTarea</code>, en el INSERT y en el UPDATE.</li>
+          <li><code>database/seed.ts</code>: fechas en 2 o 3 tareas de ejemplo, para que la demo se vea con datos.</li>
+        </ul>
+        <h3>Frontend</h3>
+        <ul class="reglas" id="archivos-frontend"></ul>
+        <p style="font-size:14px">"Hoy" se calcula con la fecha local del navegador. La base guarda solo el día, sin hora ni zona horaria.</p>
+      </div>
+      <div>
+        <h3>Ojo con PUT</h3>
+        <p style="font-size:14px">PUT reemplaza la tarea completa. <code>tareaAlternada()</code> (marcar como hecha) tiene que mandar también <code>fechaLimite</code>, o la API va a responder 400. Hay una prueba para esto.</p>
+        <h3>Pruebas de la API</h3>
+        <ul class="reglas" style="font-size:14px">
+          <li>POST con <code>fechaLimite</code> la guarda y GET la devuelve</li>
+          <li>POST sin <code>fechaLimite</code> la deja en <code>null</code></li>
+          <li>Fechas inválidas responden 400 (tabla de casos: "2026-02-30", "10/12/2026", "mañana", 5)</li>
+          <li>PUT cambia la fecha y PUT con <code>null</code> la quita</li>
+          <li>PUT sin <code>fechaLimite</code> responde 400</li>
+          <li>Las tareas del seed sin fecha vienen con <code>fechaLimite: null</code></li>
+        </ul>
+        <h3>Pruebas de la pantalla</h3>
+        <ul class="reglas" style="font-size:14px" id="pruebas-pantalla"></ul>
+        <p style="font-size:14px">Las fechas de las pruebas se calculan desde "hoy" (por ejemplo, ayer y mañana) para que no fallen con el paso del tiempo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · Decisiones -->
+  <section class="tarjeta" id="decisiones" aria-labelledby="titulo-decisiones">
+    <h2 id="titulo-decisiones">Tus decisiones</h2>
+    <p>Elige y presiona "Copiar decisiones" para pegarme el resumen en el chat. Los cambios se aplican en vivo a los prototipos, los ejemplos y los criterios.</p>
+    <form class="decisiones" id="formulario-decisiones">
+      <fieldset>
+        <legend>Diseño</legend>
+        <label class="opcion-radio"><input type="radio" name="diseno" value="A"> <span><b>A</b> · Campo de fecha y chip en cada tarea</span></label>
+        <label class="opcion-radio"><input type="radio" name="diseno" value="B" checked> <span><b>B</b> · Atajos de fecha y lista agrupada <span class="etiqueta">mi recomendación</span></span></label>
+        <label class="opcion-radio"><input type="radio" name="diseno" value="C"> <span><b>C</b> · La fecha se escribe en el título</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Próximos 6 días</legend>
+        <label class="opcion-radio"><input type="radio" name="formato" value="relativo" checked> <span>"Vence en 3 días"</span></label>
+        <label class="opcion-radio"><input type="radio" name="formato" value="dia"> <span>"Vence el lunes"</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Lista</legend>
+        <label class="opcion-radio"><input type="checkbox" name="ordenar" checked> <span>Ordenar las pendientes por fecha límite (sin fecha al final)</span></label>
+        <label class="opcion-radio"><input type="checkbox" name="filtroVencidas"> <span>Agregar el filtro "Vencidas"</span></label>
+        <label class="opcion-radio"><input type="checkbox" name="avisoPestana" checked> <span>Contar las vencidas en el título de la pestaña</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Notas para la story</legend>
+        <textarea name="notas" aria-label="Notas para la story" placeholder="Cualquier ajuste: textos, colores, un criterio que falte…"></textarea>
+      </fieldset>
+      <div><button type="button" class="boton-principal" id="boton-copiar">Copiar decisiones</button> <span id="estado-copia" role="status" style="margin-left:10px;font-weight:700;color:#1d7a4b"></span></div>
+      <pre class="resumen" id="resumen" aria-label="Resumen de decisiones" tabindex="0"></pre>
+    </form>
+  </section>
+</main>
+
+<script>
+// ---------- Fechas ----------
+/** Fecha de un objeto Date como "AAAA-MM-DD", en la zona horaria local. */
+function aISO(fecha) {
+  const anio = fecha.getFullYear();
+  const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+  const dia = String(fecha.getDate()).padStart(2, "0");
+  return `${anio}-${mes}-${dia}`;
+}
+/** "AAAA-MM-DD" → Date a la medianoche local. */
+function desdeISO(iso) {
+  const [anio, mes, dia] = iso.split("-").map(Number);
+  return new Date(anio, mes - 1, dia);
+}
+const HOY = aISO(new Date());
+const MILISEGUNDOS_POR_DIA = 86400000;
+function sumarDias(iso, dias) { const fecha = desdeISO(iso); fecha.setDate(fecha.getDate() + dias); return aISO(fecha); }
+function diasHasta(iso) { return Math.round((desdeISO(iso) - desdeISO(HOY)) / MILISEGUNDOS_POR_DIA); }
+
+const formatoFechaCorta = new Intl.DateTimeFormat("es", { day: "numeric", month: "short" });
+const formatoDiaSemana = new Intl.DateTimeFormat("es", { weekday: "long" });
+const formatoCompleto = new Intl.DateTimeFormat("es", { weekday: "short", day: "numeric", month: "short" });
+const formatoHoy = new Intl.DateTimeFormat("es", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const fechaCorta = (iso) => formatoFechaCorta.format(desdeISO(iso)).replace(".", "");
+
+// ---------- Decisiones ----------
+const formulario = document.getElementById("formulario-decisiones");
+function decisiones() {
+  const datos = new FormData(formulario);
+  return {
+    diseno: datos.get("diseno"),
+    formato: datos.get("formato"),
+    ordenar: datos.get("ordenar") === "on",
+    filtroVencidas: datos.get("filtroVencidas") === "on",
+    avisoPestana: datos.get("avisoPestana") === "on",
+    notas: String(datos.get("notas") ?? "").trim(),
+  };
+}
+
+// ---------- Reglas de la fecha límite ----------
+/** vencida · hoy · pronto (1-2 días) · luego · hecha · sin-fecha */
+function estadoVencimiento(tarea) {
+  if (!tarea.fechaLimite) return "sin-fecha";
+  if (tarea.hecha) return "hecha";
+  const dias = diasHasta(tarea.fechaLimite);
+  if (dias < 0) return "vencida";
+  if (dias === 0) return "hoy";
+  if (dias <= 2) return "pronto";
+  return "luego";
+}
+function textoVencimiento(tarea, opciones) {
+  if (!tarea.fechaLimite) return "";
+  if (tarea.hecha) return fechaCorta(tarea.fechaLimite);
+  const dias = diasHasta(tarea.fechaLimite);
+  if (dias === -1) return "Venció ayer";
+  if (dias < 0) return `Venció hace ${-dias} días`;
+  if (dias === 0) return "Vence hoy";
+  if (dias === 1) return "Vence mañana";
+  if (dias < 7) return opciones.formato === "dia" ? `Vence el ${formatoDiaSemana.format(desdeISO(tarea.fechaLimite))}` : `Vence en ${dias} días`;
+  return `Vence el ${fechaCorta(tarea.fechaLimite)}`;
+}
+function chipVencimiento(tarea, opciones) {
+  if (!tarea.fechaLimite) return "";
+  const estado = estadoVencimiento(tarea);
+  const clase = estado === "luego" ? "" : estado;
+  return `<span class="vence ${clase}"><span aria-hidden="true">📅</span>${escapar(textoVencimiento(tarea, opciones))}</span>`;
+}
+function escapar(texto) { return String(texto).replace(/[&<>"]/g, (caracter) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[caracter])); }
+
+/** Pendientes por fecha (sin fecha al final) y hechas al final. Sin la decisión, el orden de siempre: la más nueva primero. */
+function ordenarTareas(tareas, opciones) {
+  if (!opciones.ordenar) return tareas;
+  const clave = (tarea) => tarea.fechaLimite ?? "9999-12-31";
+  const pendientes = tareas.filter((tarea) => !tarea.hecha).sort((primera, segunda) => clave(primera).localeCompare(clave(segunda)));
+  return [...pendientes, ...tareas.filter((tarea) => tarea.hecha)];
+}
+function filtrarTareas(tareas, filtro) {
+  if (filtro === "pendientes") return tareas.filter((tarea) => !tarea.hecha);
+  if (filtro === "hechas") return tareas.filter((tarea) => tarea.hecha);
+  if (filtro === "vencidas") return tareas.filter((tarea) => estadoVencimiento(tarea) === "vencida");
+  return tareas;
+}
+
+// ---------- Opción C: entender la fecha escrita en el título ----------
+/** Minúsculas y sin acentos, letra por letra (mismo largo que el original). */
+function normalizarTexto(texto) {
+  return Array.from(texto, (caracter) => caracter.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().charAt(0) || caracter).join("");
+}
+const DIAS_SEMANA = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
+function proximoDia(nombreDia) {
+  const diferencia = (DIAS_SEMANA.indexOf(nombreDia) - desdeISO(HOY).getDay() + 7) % 7;
+  return sumarDias(HOY, diferencia === 0 ? 7 : diferencia);
+}
+function fechaDiaMes(dia, mes) {
+  if (mes < 1 || mes > 12 || dia < 1) return null;
+  const anioActual = desdeISO(HOY).getFullYear();
+  for (const anio of [anioActual, anioActual + 1]) {
+    const fecha = new Date(anio, mes - 1, dia);
+    if (fecha.getMonth() !== mes - 1) return null; // 31/02 no existe
+    const iso = aISO(fecha);
+    if (iso >= HOY) return iso;
+  }
+  return null;
+}
+const PATRONES_FECHA = [
+  { patron: /\bpasado manana\b/, calcular: () => sumarDias(HOY, 2) },
+  { patron: /\bmanana\b/, calcular: () => sumarDias(HOY, 1) },
+  { patron: /\bhoy\b/, calcular: () => HOY },
+  { patron: /\ben (\d{1,3}) dias?\b/, calcular: (coincidencia) => sumarDias(HOY, Number(coincidencia[1])) },
+  { patron: /\b(?:el )?(domingo|lunes|martes|miercoles|jueves|viernes|sabado)\b/, calcular: (coincidencia) => proximoDia(coincidencia[1]) },
+  { patron: /\b(\d{1,2})\/(\d{1,2})\b/, calcular: (coincidencia) => fechaDiaMes(Number(coincidencia[1]), Number(coincidencia[2])) },
+];
+/** Busca una fecha en el título. Devuelve el título sin la frase y la fecha, o la fecha en null. */
+function detectarFecha(texto) {
+  const normalizado = normalizarTexto(texto);
+  for (const { patron, calcular } of PATRONES_FECHA) {
+    const coincidencia = normalizado.match(patron);
+    if (!coincidencia) continue;
+    const fechaLimite = calcular(coincidencia);
+    if (!fechaLimite) continue;
+    const frase = texto.slice(coincidencia.index, coincidencia.index + coincidencia[0].length);
+    const titulo = (texto.slice(0, coincidencia.index) + texto.slice(coincidencia.index + coincidencia[0].length))
+      .replace(/\s+/g, " ").trim().replace(/\s+(para el|para|el|antes del|hasta el)$/i, "").trim();
+    return { titulo, fechaLimite, frase };
+  }
+  return { titulo: texto.trim(), fechaLimite: null, frase: "" };
+}
+
+// ---------- Prototipos ----------
+const tareasDeEjemplo = [
+  { titulo: "Pagar el internet", dias: -2, hecha: false },
+  { titulo: "Estudiar JavaScript", dias: 0, hecha: false },
+  { titulo: "Preparar la presentación", dias: 1, hecha: false },
+  { titulo: "Comprar un regalo para Luis", dias: 4, hecha: false },
+  { titulo: "Llamar a mamá", dias: null, hecha: false },
+  { titulo: "Renovar el pasaporte", dias: 15, hecha: false },
+  { titulo: "Comprar pan", dias: -1, hecha: true },
+];
+let siguienteId = 1;
+function crearTareasIniciales() {
+  return tareasDeEjemplo.map((ejemplo) => ({
+    id: siguienteId++, titulo: ejemplo.titulo, hecha: ejemplo.hecha,
+    fechaLimite: ejemplo.dias === null ? null : sumarDias(HOY, ejemplo.dias),
+  }));
+}
+
+const prototipos = {};
+function crearPrototipo(letra, { agrupar = false, conBarra = false, leerFormulario, limpiarFormulario }) {
+  const estado = { tareas: crearTareasIniciales(), filtro: "todas" };
+  const contenedorLista = document.getElementById(`lista-${letra}`);
+  const contenedorFiltros = document.getElementById(`filtros-${letra}`);
+  const pestana = document.getElementById(`pestana-${letra}`);
+  const formularioTarea = document.getElementById(`formulario-${letra}`);
+  const error = document.getElementById(`error-${letra}`);
+  const campoTitulo = formularioTarea.elements.titulo;
+
+  function itemTarea(tarea, opciones) {
+    const idCasilla = `tarea-${letra}-${tarea.id}`;
+    return `<li class="tarea ${tarea.hecha ? "hecha" : ""} ${estadoVencimiento(tarea)}">
+      <input type="checkbox" id="${idCasilla}" data-id="${tarea.id}" ${tarea.hecha ? "checked" : ""}>
+      <label for="${idCasilla}">${escapar(tarea.titulo)}</label>${chipVencimiento(tarea, opciones)}</li>`;
+  }
+
+  function dibujar() {
+    const opciones = decisiones();
+    if (estado.filtro === "vencidas" && !opciones.filtroVencidas) estado.filtro = "todas";
+    const vencidas = estado.tareas.filter((tarea) => estadoVencimiento(tarea) === "vencida").length;
+    const pendientes = estado.tareas.filter((tarea) => !tarea.hecha).length;
+    pestana.textContent = `${pendientes ? `(${pendientes}) ` : ""}Mis Tareas${opciones.avisoPestana && vencidas ? ` · ${vencidas} ${vencidas === 1 ? "vencida" : "vencidas"}` : ""}`;
+
+    const conteos = { todas: estado.tareas.length, pendientes, hechas: estado.tareas.length - pendientes, vencidas };
+    const filtros = [["todas", "Todas"], ["pendientes", "Pendientes"], ["hechas", "Hechas"], ...(opciones.filtroVencidas ? [["vencidas", "Vencidas"]] : [])];
+    contenedorFiltros.innerHTML = filtros.map(([valor, texto]) =>
+      `<button type="button" data-filtro="${valor}" aria-pressed="${estado.filtro === valor}">${texto} ${conteos[valor]}</button>`).join("");
+
+    const visibles = ordenarTareas(filtrarTareas(estado.tareas, estado.filtro), opciones);
+    if (visibles.length === 0) {
+      contenedorLista.innerHTML = `<p class="vacio">No hay tareas${estado.filtro === "todas" ? "" : ` ${estado.filtro}`}.</p>`;
+      return;
+    }
+    const clase = conBarra ? "lista con-barra" : "lista";
+    if (!agrupar) {
+      contenedorLista.innerHTML = `<ul class="${clase}" aria-label="Tareas">${visibles.map((tarea) => itemTarea(tarea, opciones)).join("")}</ul>`;
+      return;
+    }
+    const grupos = [
+      { titulo: "Vencidas", clase: "vencida", incluye: (tarea) => estadoVencimiento(tarea) === "vencida" },
+      { titulo: "Hoy", clase: "", incluye: (tarea) => estadoVencimiento(tarea) === "hoy" },
+      { titulo: "Próximas", clase: "", incluye: (tarea) => ["pronto", "luego"].includes(estadoVencimiento(tarea)) },
+      { titulo: "Sin fecha", clase: "", incluye: (tarea) => !tarea.hecha && !tarea.fechaLimite },
+      { titulo: "Hechas", clase: "", incluye: (tarea) => tarea.hecha },
+    ];
+    contenedorLista.innerHTML = grupos.map((grupo, posicion) => {
+      const delGrupo = visibles.filter(grupo.incluye);
+      if (delGrupo.length === 0) return "";
+      const idTitulo = `grupo-${letra}-${posicion}`;
+      return `<h4 class="titulo-grupo ${grupo.clase}" id="${idTitulo}">${grupo.titulo} · ${delGrupo.length}</h4>
+        <ul class="${clase}" aria-labelledby="${idTitulo}">${delGrupo.map((tarea) => itemTarea(tarea, opciones)).join("")}</ul>`;
+    }).join("");
+  }
+
+  contenedorLista.addEventListener("change", (evento) => {
+    const tarea = estado.tareas.find((candidata) => candidata.id === Number(evento.target.dataset.id));
+    if (!tarea) return;
+    tarea.hecha = evento.target.checked;
+    dibujar();
+    document.getElementById(`tarea-${letra}-${tarea.id}`)?.focus();
+  });
+  contenedorFiltros.addEventListener("click", (evento) => {
+    const boton = evento.target.closest("button[data-filtro]");
+    if (!boton) return;
+    estado.filtro = boton.dataset.filtro;
+    dibujar();
+    contenedorFiltros.querySelector(`[data-filtro="${estado.filtro}"]`)?.focus();
+  });
+  formularioTarea.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    const { titulo, fechaLimite } = leerFormulario();
+    if (!titulo) {
+      error.textContent = "Escribe un título para la tarea.";
+      campoTitulo.setAttribute("aria-invalid", "true");
+      campoTitulo.focus();
+      return;
+    }
+    error.textContent = "";
+    campoTitulo.removeAttribute("aria-invalid");
+    estado.tareas.unshift({ id: siguienteId++, titulo, hecha: false, fechaLimite });
+    estado.filtro = "todas";
+    limpiarFormulario();
+    dibujar();
+    campoTitulo.focus();
+  });
+  campoTitulo.addEventListener("input", () => { if (error.textContent) { error.textContent = ""; campoTitulo.removeAttribute("aria-invalid"); } });
+
+  prototipos[letra] = { dibujar };
+}
+
+// Opción A
+(function opcionA() {
+  const elementos = document.getElementById("formulario-a").elements;
+  crearPrototipo("a", {
+    leerFormulario: () => ({ titulo: elementos.titulo.value.trim(), fechaLimite: elementos.fecha.value || null }),
+    limpiarFormulario: () => { elementos.titulo.value = ""; elementos.fecha.value = ""; },
+  });
+})();
+
+// Opción B
+(function opcionB() {
+  const formularioB = document.getElementById("formulario-b");
+  const atajos = document.getElementById("atajos-b");
+  const otraFecha = document.getElementById("otra-fecha-b");
+  const opcionesAtajo = [
+    { valor: "", texto: "Sin fecha" },
+    { valor: "0", texto: "Hoy" },
+    { valor: "1", texto: "Mañana" },
+    { valor: "7", texto: "En una semana" },
+    { valor: "otra", texto: "Otra fecha…" },
+  ];
+  atajos.insertAdjacentHTML("beforeend", opcionesAtajo.map((opcion, posicion) => {
+    const detalle = /^\d+$/.test(opcion.valor) ? ` <span class="detalle">${escapar(formatoCompleto.format(desdeISO(sumarDias(HOY, Number(opcion.valor)))).replace(/\./g, ""))}</span>` : "";
+    return `<label class="atajo"><input type="radio" name="atajo" value="${opcion.valor}" ${posicion === 0 ? "checked" : ""}>${opcion.texto}${detalle}</label>`;
+  }).join(""));
+  atajos.addEventListener("change", () => { otraFecha.hidden = formularioB.elements.atajo.value !== "otra"; });
+  crearPrototipo("b", {
+    agrupar: true,
+    leerFormulario: () => {
+      const elegido = formularioB.elements.atajo.value;
+      const fechaLimite = elegido === "" ? null : elegido === "otra" ? (formularioB.elements.otraFecha.value || null) : sumarDias(HOY, Number(elegido));
+      return { titulo: formularioB.elements.titulo.value.trim(), fechaLimite };
+    },
+    limpiarFormulario: () => {
+      formularioB.elements.titulo.value = "";
+      formularioB.elements.otraFecha.value = "";
+      formularioB.querySelector('input[name="atajo"][value=""]').checked = true;
+      otraFecha.hidden = true;
+    },
+  });
+})();
+
+// Opción C
+(function opcionC() {
+  const formularioC = document.getElementById("formulario-c");
+  const campo = formularioC.elements.titulo;
+  const detectada = document.getElementById("detectada-c");
+  let ignorarFecha = false;
+  function interpretar() {
+    const resultado = detectarFecha(campo.value);
+    return ignorarFecha ? { titulo: campo.value.trim(), fechaLimite: null, frase: resultado.frase } : resultado;
+  }
+  function mostrarDetectada() {
+    const resultado = detectarFecha(campo.value);
+    if (!resultado.fechaLimite) { detectada.innerHTML = ""; return; }
+    if (ignorarFecha) {
+      detectada.innerHTML = `Se guarda sin fecha: "${escapar(resultado.frase)}" queda en el título. <button type="button" class="boton-texto" data-accion="usar">Sí es una fecha</button>`;
+      return;
+    }
+    const tarea = { fechaLimite: resultado.fechaLimite, hecha: false };
+    detectada.innerHTML = `${chipVencimiento(tarea, decisiones())}<span>${escapar(formatoCompleto.format(desdeISO(resultado.fechaLimite)).replace(/\./g, ""))} · se guarda como "${escapar(resultado.titulo)}"</span>
+      <button type="button" class="boton-texto" data-accion="ignorar">No es una fecha</button>`;
+  }
+  detectada.addEventListener("click", (evento) => {
+    const boton = evento.target.closest("button[data-accion]");
+    if (!boton) return;
+    ignorarFecha = boton.dataset.accion === "ignorar";
+    mostrarDetectada();
+    campo.focus();
+  });
+  campo.addEventListener("input", () => { if (!campo.value.trim()) ignorarFecha = false; mostrarDetectada(); });
+  crearPrototipo("c", {
+    conBarra: true,
+    leerFormulario: () => { const { titulo, fechaLimite } = interpretar(); return { titulo, fechaLimite }; },
+    limpiarFormulario: () => { campo.value = ""; ignorarFecha = false; mostrarDetectada(); },
+  });
+  prototipos.c.mostrarDetectada = mostrarDetectada;
+})();
+
+// ---------- Ejemplos ----------
+function dibujarEjemplos() {
+  const opciones = decisiones();
+  const casos = [
+    { dias: -3, hecha: false }, { dias: -1, hecha: false }, { dias: 0, hecha: false }, { dias: 1, hecha: false },
+    { dias: 2, hecha: false }, { dias: 5, hecha: false }, { dias: 12, hecha: false }, { dias: -1, hecha: true }, { dias: null, hecha: false },
+  ];
+  document.getElementById("tabla-ejemplos").innerHTML = casos.map((caso) => {
+    const tarea = { hecha: caso.hecha, fechaLimite: caso.dias === null ? null : sumarDias(HOY, caso.dias) };
+    const fecha = tarea.fechaLimite ? `${escapar(formatoCompleto.format(desdeISO(tarea.fechaLimite)).replace(/\./g, ""))}` : "Sin fecha";
+    return `<tr><td>${fecha}</td><td>${caso.hecha ? "Hecha" : "Pendiente"}</td><td>${chipVencimiento(tarea, opciones) || "(nada)"}</td></tr>`;
+  }).join("");
+
+  const frases = ["Llamar al banco mañana", "Entregar el informe pasado mañana", "Pagar la luz el viernes", "Entregar el informe en 3 días",
+    "Cumpleaños de Luis 24/12", "Estudiar para el examen para el lunes", "Comprar pan de hoy", "Leer un libro"];
+  document.getElementById("tabla-frases").innerHTML = frases.map((frase) => {
+    const resultado = detectarFecha(frase);
+    const fecha = resultado.fechaLimite ? escapar(formatoCompleto.format(desdeISO(resultado.fechaLimite)).replace(/\./g, "")) : "Sin fecha";
+    return `<tr><td><code>${escapar(frase)}</code></td><td>${escapar(resultado.titulo)}</td><td>${fecha}</td></tr>`;
+  }).join("") + `<tr><td colspan="3" style="font-size:13px;color:var(--tenue)">"Comprar pan de hoy" muestra el caso raro: entiende "hoy" como fecha. Para eso está el botón "No es una fecha".</td></tr>`;
+}
+
+// ---------- Criterios ----------
+function criterios(opciones) {
+  const disenos = {
+    A: "el formulario de nueva tarea tiene un campo \"Fecha límite (opcional)\" con el calendario del navegador, y cada tarea con fecha muestra un chip con cuánto falta",
+    B: "debajo del título hay atajos de fecha (Sin fecha, Hoy, Mañana, En una semana, Otra fecha…); \"Otra fecha…\" muestra un campo de fecha, y la lista se agrupa en Vencidas, Hoy, Próximas, Sin fecha y Hechas, cada grupo con su cantidad",
+    C: "puedo escribir la fecha en el título (\"mañana\", \"pasado mañana\", \"el viernes\", \"en 3 días\", \"24/12\"); antes de agregar se ve qué fecha entendió y el título que se va a guardar, y cada tarea lleva una barra de color según su estado",
+  };
+  const proximos = opciones.formato === "dia" ? "\"Vence el lunes\"" : "\"Vence en 3 días\"";
+  return [
+    { grupo: "Diseño" },
+    { texto: `<b>Dado</b> que abro Mis Tareas, <b>cuando</b> agrego una tarea, <b>entonces</b> ${disenos[opciones.diseno]}.` },
+    ...(opciones.diseno === "C" ? [{ texto: `<b>Cuando</b> la frase que entendió no es una fecha ("Comprar pan de hoy"), <b>entonces</b> puedo presionar "No es una fecha" y la tarea se guarda sin fecha y con el título completo.` }] : []),
+    { grupo: "Fecha límite" },
+    { texto: `<b>Dado</b> que agrego una tarea sin fecha, <b>entonces</b> se guarda con <code>fechaLimite: null</code> y no muestra nada de fecha.` },
+    { texto: `<b>Cuando</b> la tarea tiene fecha, <b>entonces</b> muestra cuánto falta: "Vence hoy", "Vence mañana", ${proximos} para los próximos 6 días, y "Vence el 14 dic" desde 7 días.` },
+    { texto: `<b>Cuando</b> la fecha ya pasó y la tarea sigue pendiente, <b>entonces</b> se ve en rojo: "Venció ayer" o "Venció hace 3 días".` },
+    { texto: `<b>Cuando</b> marco como hecha una tarea con fecha, <b>entonces</b> deja de avisar y solo muestra la fecha en gris.` },
+    { texto: `<b>Entonces</b> el color indica el estado (rojo vencida, amarillo hoy, azul 1 o 2 días), pero el texto siempre lo dice: el color nunca es la única señal.` },
+    { texto: `<b>Entonces</b> las pendientes se ordenan por fecha límite, la más próxima primero; las sin fecha y las hechas van al final.`, decision: "ordenar" },
+    { texto: `<b>Cuando</b> presiono el filtro "Vencidas", <b>entonces</b> solo veo las pendientes con la fecha pasada, y el botón muestra cuántas hay.`, decision: "filtroVencidas" },
+    { texto: `<b>Dado</b> que tengo tareas vencidas, <b>entonces</b> el título de la pestaña lo dice: "(5) Mis Tareas · 1 vencida".`, decision: "avisoPestana" },
+    { grupo: "API" },
+    { texto: `<b>Cuando</b> mando <code>POST /api/tareas</code> con <code>fechaLimite: "2026-12-10"</code>, <b>entonces</b> responde 201 con la tarea y su <code>fechaLimite</code>. Sin el campo, queda en <code>null</code>.` },
+    { texto: `<b>Cuando</b> la fecha no es válida ("2026-02-30", "10/12/2026", "mañana", 5), <b>entonces</b> responde 400 con "La fecha límite debe ser una fecha válida con el formato AAAA-MM-DD" y no guarda nada.` },
+    { texto: `<b>Cuando</b> mando <code>PUT /api/tareas/:id</code>, <b>entonces</b> <code>fechaLimite</code> es obligatorio (fecha o <code>null</code>), porque PUT reemplaza la tarea completa. Marcar como hecha conserva la fecha.` },
+    { texto: `<b>Entonces</b> <code>GET /api/tareas</code> devuelve <code>fechaLimite</code> en cada tarea, y las tareas que ya existían vienen con <code>null</code>.` },
+    { grupo: "Teclado y accesibilidad" },
+    { texto: `<b>Entonces</b> todo se puede hacer con teclado, cada campo tiene su etiqueta${opciones.diseno === "B" ? ", los atajos son radios dentro de un <code>fieldset</code> con <code>legend</code>" : ""}${opciones.diseno === "C" ? ", y lo que entendió se anuncia con <code>role=\"status\"</code>" : ""}.` },
+    { texto: `<b>Entonces</b> el aviso al lector de pantalla incluye la fecha: Tarea "Pagar la luz" agregada, vence mañana.` },
+    { texto: `<b>Entonces</b> la prueba de accesibilidad con axe sigue sin encontrar problemas.` },
+    { grupo: "Técnico" },
+    { texto: `<b>Entonces</b> la columna es nueva en la migración 007, NULLABLE, con su <code>-- down</code>; no se edita ninguna migración vieja.` },
+    { texto: `<b>Entonces</b> todas las pruebas actuales siguen pasando y se agregan las del plan.` },
+  ];
+}
+function dibujarCriterios() {
+  const opciones = decisiones();
+  document.getElementById("lista-criterios").innerHTML = criterios(opciones).map((criterio) => {
+    if (criterio.grupo) return `<li class="grupo"><h3 style="margin:0">${criterio.grupo}</h3></li>`;
+    const apagado = criterio.decision && !opciones[criterio.decision];
+    return `<li class="gwt ${apagado ? "apagado" : ""}">${criterio.decision ? '<span class="etiqueta decidir">Decidir</span> ' : ""}${criterio.texto}</li>`;
+  }).join("");
+}
+
+function archivosFrontend(opciones) {
+  return [
+    "<code>lib/fechas.ts</code> (nuevo): funciones puras <code>diasHasta</code>, <code>estadoVencimiento</code> y <code>textoVencimiento</code>.",
+    ...(opciones.diseno === "C" ? ["<code>lib/fechas.ts</code>: <code>detectarFecha(texto)</code>, que devuelve el título limpio y la fecha."] : []),
+    `<code>components/tareas/NuevaTarea.tsx</code>: ${{ A: "campo de fecha", B: "atajos de fecha y \"Otra fecha…\"", C: "aviso de la fecha que entendió y \"No es una fecha\"" }[opciones.diseno]}.`,
+    "<code>components/tareas/TareaItem.tsx</code>: el chip de la fecha.",
+    ...(opciones.diseno === "B" ? ["<code>components/tareas/ListaTareas.tsx</code>: grupos con su título y cantidad."] : []),
+    ...(opciones.ordenar ? ["<code>lib/tareas.ts</code>: <code>ordenarPorFecha</code>."] : []),
+    "<code>lib/tareas.ts</code>: <code>tareaAlternada</code> incluye <code>fechaLimite</code>.",
+    ...(opciones.filtroVencidas ? ["<code>constants/tareas.ts</code> y <code>types/tareas.types.ts</code>: filtro \"vencidas\"."] : []),
+    ...(opciones.avisoPestana ? ["<code>hooks/useTituloPestana.ts</code> y <code>constants/textos.ts</code>: las vencidas en el título."] : []),
+    "<code>constants/textos.ts</code>: los textos nuevos. <code>styles/index.css</code>: los colores.",
+  ];
+}
+function pruebasPantalla(opciones) {
+  return [
+    { A: "agregar una tarea con fecha (fill en el campo de fecha) muestra \"Vence mañana\"", B: "agregar con el atajo \"Mañana\" la muestra en Próximas con \"Vence mañana\"", C: "escribir \"Llamar al banco mañana\" muestra lo que entendió y guarda \"Llamar al banco\" con \"Vence mañana\"" }[opciones.diseno],
+    ...(opciones.diseno === "C" ? ["\"No es una fecha\" guarda la tarea sin fecha y con el título completo"] : []),
+    ...(opciones.diseno === "B" ? ["\"Otra fecha…\" muestra el campo de fecha y la guarda"] : []),
+    "una tarea sin fecha no muestra nada",
+    "una tarea vencida (creada por la API con fecha de ayer) se ve como \"Venció ayer\"",
+    "marcarla como hecha quita el aviso y conserva la fecha",
+    ...(opciones.ordenar ? ["las pendientes quedan ordenadas por fecha"] : []),
+    ...(opciones.filtroVencidas ? ["el filtro \"Vencidas\" muestra solo las vencidas"] : []),
+    ...(opciones.avisoPestana ? ["el título de la pestaña cuenta las vencidas"] : []),
+    "el aviso del lector de pantalla incluye la fecha",
+    "se puede hacer solo con teclado, y axe sigue en verde",
+  ];
+}
+
+// ---------- Resumen ----------
+const nombresDiseno = { A: "A · Campo de fecha y chip en cada tarea", B: "B · Atajos de fecha y lista agrupada", C: "C · La fecha se escribe en el título" };
+function resumen() {
+  const opciones = decisiones();
+  const listaCriterios = criterios(opciones).filter((criterio) => !criterio.grupo && !(criterio.decision && !opciones[criterio.decision]));
+  const sinEtiquetas = (html) => html.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  return [
+    "# Decisiones: fecha límite en las tareas",
+    "",
+    `- Diseño: ${nombresDiseno[opciones.diseno]}`,
+    `- Próximos 6 días: ${opciones.formato === "dia" ? "\"Vence el lunes\"" : "\"Vence en 3 días\""}`,
+    `- Ordenar por fecha: ${opciones.ordenar ? "sí" : "no"}`,
+    `- Filtro "Vencidas": ${opciones.filtroVencidas ? "sí" : "no"}`,
+    `- Vencidas en la pestaña: ${opciones.avisoPestana ? "sí" : "no"}`,
+    ...(opciones.notas ? ["", "## Notas", opciones.notas] : []),
+    "",
+    "## Acceptance criteria",
+    ...listaCriterios.map((criterio, posicion) => `AC${posicion + 1}. ${sinEtiquetas(criterio.texto)}`),
+    "",
+    "## Pruebas de la pantalla",
+    ...pruebasPantalla(opciones).map((prueba) => `- ${prueba}`),
+  ].join("\n");
+}
+
+function dibujarTodo() {
+  Object.values(prototipos).forEach((prototipo) => prototipo.dibujar());
+  prototipos.c.mostrarDetectada();
+  dibujarEjemplos();
+  dibujarCriterios();
+  const opciones = decisiones();
+  document.getElementById("archivos-frontend").innerHTML = archivosFrontend(opciones).map((archivo) => `<li>${archivo}</li>`).join("");
+  document.getElementById("pruebas-pantalla").innerHTML = pruebasPantalla(opciones).map((prueba) => `<li>${escapar(prueba)}</li>`).join("");
+  document.getElementById("resumen").textContent = resumen();
+}
+formulario.addEventListener("input", dibujarTodo);
+document.getElementById("boton-copiar").addEventListener("click", async () => {
+  const estadoCopia = document.getElementById("estado-copia");
+  try { await navigator.clipboard.writeText(resumen()); estadoCopia.textContent = "¡Copiado! Pégalo en el chat."; }
+  catch { estadoCopia.textContent = "No se pudo copiar: selecciona el texto de abajo y cópialo."; }
+});
+document.getElementById("hoy-texto").textContent = formatoHoy.format(desdeISO(HOY));
+dibujarTodo();
+</script>
+</body>
+</html>
