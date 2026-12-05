@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clase 3 · GitHub y el agente a fondo</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fcf1ea;
+    --navy: #2e2f86;
+    --navy-edge: #5b5fc7;
+    --ink: #1f2047;
+    --text: #3b3d5c;
+    --muted: #8a8aa3;
+    --coral: #f2666a;
+    --yellow: #fdd98c;
+    --yellow-ink: #d9a12c;
+    --blue: #64b5f6;
+    --blue-ink: #3a8fd6;
+    --green: #7fd6a6;
+    --green-ink: #3aa86f;
+    --card: #ffffff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--ink); }
+  body { font-family: "Montserrat", system-ui, sans-serif; color: var(--text); }
+
+  /* Escenario 16:9 que se escala a la ventana */
+  #stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: center center; }
+  .slide { position: absolute; inset: 0; background: var(--bg); overflow: hidden; opacity: 0; pointer-events: none;
+    transition: opacity .35s ease; padding: 90px 110px; display: flex; flex-direction: column; }
+  .slide.active { opacity: 1; pointer-events: auto; }
+  .slide > * { position: relative; z-index: 1; }
+
+  /* Decoración (mismo lenguaje que la imagen del roadmap) */
+  .deco { position: absolute; z-index: 0; pointer-events: none; border-radius: 50%; }
+  .dots { background-image: radial-gradient(#d9cfc8 2px, transparent 2.5px); background-size: 14px 14px; }
+  .ring { border-style: solid; background: none; }
+  .d-sun { width: 240px; height: 240px; right: -70px; top: -80px; background: var(--yellow); opacity: .8; }
+  .d-dots-bl { width: 320px; height: 320px; left: -110px; bottom: -130px; }
+  .d-dots-r { width: 260px; height: 260px; right: -60px; bottom: 120px; }
+  .d-ring-b { width: 70px; height: 70px; border-width: 12px; border-color: rgba(100,181,246,.45); right: 260px; top: 60px; }
+  .d-ring-g { width: 120px; height: 120px; border-width: 16px; border-color: rgba(127,214,166,.8); right: 120px; bottom: -50px; }
+  .d-blob-g { width: 180px; height: 180px; right: -80px; bottom: 260px; background: var(--green); opacity: .7; }
+
+  /* Tipografía */
+  .kicker { font-size: 20px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: var(--coral); }
+  h1 { font-size: 96px; font-weight: 900; color: var(--navy); line-height: .95; letter-spacing: -1.5px; }
+  h2 { font-size: 58px; font-weight: 900; color: var(--navy); line-height: 1.05; letter-spacing: -.5px; margin: 8px 0 0; }
+  .lead { font-size: 30px; font-weight: 600; color: var(--ink); margin-top: 22px; }
+  .small { font-size: 20px; color: var(--muted); font-weight: 500; }
+  .pill { display: inline-block; padding: 8px 18px; border-radius: 999px; background: var(--navy); color: #fff; font-weight: 700; font-size: 20px; }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+  .body { flex: 1; display: flex; align-items: center; justify-content: center; gap: 50px; margin-top: 30px; }
+  .center { text-align: center; }
+
+  /* Círculos de icono */
+  .bubble { width: 190px; height: 190px; border-radius: 50%; display: grid; place-items: center; font-size: 86px; flex: none; }
+  .bubble.sm { width: 130px; height: 130px; font-size: 58px; }
+  .bg-coral { background: var(--coral); } .bg-yellow { background: var(--yellow); }
+  .bg-blue { background: var(--blue); } .bg-green { background: var(--green); } .bg-navy { background: var(--navy); }
+  .label { margin-top: 18px; font-size: 30px; font-weight: 800; color: var(--ink); }
+  .sub { margin-top: 6px; font-size: 21px; font-weight: 500; color: var(--text); }
+  .stack { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .arrow { font-size: 54px; color: var(--navy-edge); font-weight: 900; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .arrow small { font: 700 17px "JetBrains Mono", monospace; letter-spacing: 0; color: var(--muted); text-transform: none; }
+
+  /* Tarjetas */
+  .card { background: var(--card); border-radius: 28px; padding: 36px; box-shadow: 0 14px 0 rgba(46,47,134,.08); }
+  .card h3 { font-size: 30px; font-weight: 900; color: var(--navy); margin-bottom: 12px; }
+  .card p, .card li { font-size: 22px; font-weight: 600; line-height: 1.45; color: var(--text); }
+  .card ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .card li::before { content: "•"; color: var(--coral); font-weight: 900; margin-right: 10px; }
+  .note { padding: 22px 34px; font-size: 24px; font-weight: 700; color: var(--ink); align-self: center; }
+
+  /* Portadas de sección */
+  .section { justify-content: center; }
+  .section .num { font-size: 230px; font-weight: 900; line-height: .8; color: var(--c); opacity: .9; }
+  .section h2 { font-size: 86px; }
+
+  /* Barra de progreso: una carretera */
+  #progress { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: var(--navy); z-index: 5; }
+  #progress::after { content: ""; position: absolute; left: 0; right: 0; top: 10px; border-top: 2px dashed rgba(255,255,255,.7); }
+  #car { position: absolute; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--coral); border: 3px solid #fff; z-index: 6; transition: left .35s ease; }
+  #count { position: absolute; right: 26px; bottom: 34px; font-size: 16px; font-weight: 700; color: var(--muted); z-index: 6; }
+
+  .prompt { font-family: "JetBrains Mono", monospace; font-size: 25px; line-height: 1.5; color: var(--ink); }
+  .tag { display: inline-block; font-size: 18px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; padding: 6px 14px; border-radius: 999px; margin-bottom: 18px; }
+  .terminal { background: #17183a; border-radius: 20px; padding: 30px 36px; font-family: "JetBrains Mono", monospace; font-size: 22px; line-height: 1.65; color: #e6e7ff; box-shadow: 0 20px 50px rgba(31,32,71,.3); }
+  .terminal .c { color: var(--green); } .terminal .y { color: var(--yellow); } .terminal .m { color: #8f91c9; }
+  .terminal .linea { min-height: 1.6em; }
+  .terminal .linea-cmd { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+
+  .code { background: #17183a; border-radius: 20px; padding: 26px 34px; font: 500 21px/1.6 "JetBrains Mono", monospace; color: #e6e7ff;
+    white-space: pre; box-shadow: 0 20px 50px rgba(31,32,71,.25); text-align: left; }
+  .code .k { color: #ff9ea1; } .code .s { color: var(--green); } .code .c { color: #8f91c9; } .code .f { color: var(--yellow); } .code .n { color: var(--blue); }
+  .code-title { font: 700 16px "JetBrains Mono", monospace; color: var(--muted); margin-bottom: 10px; }
+
+  /* Botones para copiar */
+  .copiar { flex: none; font: 700 13px/1.4 "Montserrat", sans-serif; color: #17183a; background: var(--yellow); border: 0;
+    border-radius: 8px; padding: 2px 10px; cursor: pointer; }
+  .copiar:hover { background: #fff; }
+  .copiar:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .copiar.copiado { background: var(--green); }
+  .copiar.copiar-prompt { margin-top: 18px; font-size: 16px; padding: 8px 16px; background: var(--navy); color: #fff; }
+  .copiar.copiar-prompt.copiado { background: var(--green-ink); }
+
+  /* ---------- Clase 3 ---------- */
+  /* Commits en una línea de tiempo */
+  .commits { display: flex; align-items: flex-start; position: relative; gap: 0; }
+  .commits::before { content: ""; position: absolute; left: 60px; right: 60px; top: 38px; height: 10px; background: var(--navy); border-radius: 999px; }
+  .commit { width: 250px; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; }
+  .commit .dot { width: 86px; height: 86px; border-radius: 50%; border: 8px solid var(--navy); background: #fff; display: grid; place-items: center; font: 700 15px "JetBrains Mono"; color: var(--navy); }
+  .commit .dot.now { background: var(--coral); border-color: var(--coral); color: #fff; }
+  .commit .msg { margin-top: 16px; font: 700 19px/1.4 "JetBrains Mono", monospace; color: var(--ink); padding: 0 10px; }
+
+  /* El viaje de un cambio */
+  .lugar { width: 250px; background: #fff; border-radius: 26px; padding: 26px 20px; text-align: center; box-shadow: 0 12px 0 rgba(46,47,134,.08); }
+  .lugar .ico { font-size: 60px; }
+  .lugar .t { font-size: 26px; font-weight: 900; color: var(--navy); margin-top: 8px; }
+  .lugar .d { font-size: 19px; font-weight: 600; margin-top: 6px; }
+
+  /* Pasos numerados */
+  .pasos { display: flex; gap: 18px; align-items: stretch; }
+  .paso-card { flex: 1; background: #fff; border-radius: 22px; padding: 24px 20px; box-shadow: 0 12px 0 rgba(46,47,134,.08); }
+  .paso-card .n { font: 900 44px "Montserrat"; color: var(--c, var(--coral)); line-height: 1; }
+  .paso-card .t { font-size: 23px; font-weight: 800; color: var(--ink); margin: 10px 0 6px; }
+  .paso-card .d { font-size: 18px; font-weight: 600; line-height: 1.4; }
+  .paso-card code { font-size: 16px; color: var(--navy); font-weight: 700; }
+
+  /* Ventanas de VS Code con color */
+  .win { width: 400px; height: 270px; border-radius: 14px; overflow: hidden; border: 3px solid var(--edge); background: #fff;
+    box-shadow: 0 20px 40px rgba(31,32,71,.18); display: flex; flex-direction: column; }
+  .win .titulo { height: 40px; background: var(--dark); color: #fff; display: flex; align-items: center; gap: 8px; padding: 0 14px; font: 700 16px "JetBrains Mono"; }
+  .win .titulo i { width: 11px; height: 11px; border-radius: 50%; background: rgba(255,255,255,.35); }
+  .win .titulo span { margin-left: 10px; }
+  .win .medio { flex: 1; display: flex; }
+  .win .actividad { width: 46px; background: var(--dark); border-right: 3px solid var(--edge); }
+  .win .editor { flex: 1; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .win .editor b { height: 10px; border-radius: 6px; background: #e8e3f0; display: block; }
+  .win .estado { height: 30px; background: var(--edge); color: #fff; font: 700 14px "JetBrains Mono"; display: flex; align-items: center; padding: 0 12px; }
+  .win-label { margin-top: 16px; font-size: 22px; font-weight: 800; color: var(--ink); text-align: center; }
+  .win-label small { display: block; font-size: 18px; font-weight: 600; color: var(--muted); }
+
+  /* Worktrees: un repo, varias carpetas */
+  .wt { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+  .wt .repo { background: var(--navy); color: #fff; border-radius: 18px; padding: 14px 26px; font: 700 22px "JetBrains Mono"; }
+  .wt .ramas { display: flex; gap: 18px; }
+  .wt .carpeta { background: #fff; border-radius: 18px; padding: 16px 18px; border-top: 10px solid var(--edge); box-shadow: 0 10px 0 rgba(46,47,134,.08); text-align: center; width: 200px; }
+  .wt .carpeta b { display: block; font: 700 17px "JetBrains Mono"; color: var(--ink); }
+  .wt .carpeta span { font-size: 16px; font-weight: 600; color: var(--muted); }
+
+  /* Cuadrícula de piezas */
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .pieza { background: #fff; border-radius: 24px; padding: 26px; box-shadow: 0 12px 0 rgba(46,47,134,.08); }
+  .pieza .ico { font-size: 44px; }
+  .pieza .t { font-size: 25px; font-weight: 900; color: var(--navy); margin: 8px 0 6px; }
+  .pieza .d { font-size: 19px; font-weight: 600; line-height: 1.4; }
+
+  /* Flujo pequeño de un skill */
+  .flujo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .flujo span { background: #f4ece6; border-radius: 12px; padding: 8px 12px; font-size: 17px; font-weight: 700; color: var(--ink); }
+  .flujo i { font-style: normal; color: var(--navy-edge); font-weight: 900; }
+  .slash { font: 800 30px "JetBrains Mono", monospace; color: var(--coral); }
+
+  /* Herdr (maqueta) */
+  .herdr { width: 1060px; height: 470px; border-radius: 18px; overflow: hidden; display: flex; background: #e6ddc8; border: 3px solid #b5a27a; box-shadow: 0 20px 50px rgba(31,32,71,.2); }
+  .herdr .lado { width: 380px; background: linear-gradient(170deg, #efe7d4, #dccdab); padding: 22px; display: flex; flex-direction: column; gap: 10px; border-right: 3px solid #b5a27a; }
+  .herdr .maquina { font: 800 15px "Montserrat"; letter-spacing: 2px; text-transform: uppercase; color: #7a1414; margin-top: 8px; }
+  .herdr .agente { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,.6); border-radius: 10px; padding: 10px 12px; border-left: 8px solid var(--edge); }
+  .herdr .agente b { font: 700 16px "JetBrains Mono"; color: var(--ink); flex: 1; }
+  .herdr .agente small { font: 600 13px "JetBrains Mono"; color: var(--muted); display: block; }
+  .herdr .estado { font-size: 13px; font-weight: 800; border-radius: 999px; padding: 3px 10px; }
+  .herdr .trabaja { background: #f3e2bd; color: #9a6b1f; } .herdr .espera { background: #f6d3d0; color: #b3261e; } .herdr .listo { background: #d7efdf; color: var(--green-ink); }
+  .herdr .panel { flex: 1; background: #17183a; color: #e6e7ff; font: 500 18px/1.6 "JetBrains Mono"; padding: 26px 30px; }
+  .herdr .panel .m { color: #8f91c9; } .herdr .panel .c { color: var(--green); } .herdr .panel .y { color: var(--yellow); }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- Portada -->
+  <section class="slide" style="justify-content:center">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div><div class="deco ring d-ring-b"></div><div class="deco d-blob-g"></div>
+    <svg class="deco" style="left:-40px;right:-40px;bottom:40px;width:1700px;height:300px;border-radius:0" viewBox="0 0 1700 300" fill="none" stroke-linecap="round">
+      <path d="M -40 260 C 300 260, 400 120, 700 140 C 1000 160, 1100 40, 1760 60" stroke="#5b5fc7" stroke-width="96"/>
+      <path d="M -40 260 C 300 260, 400 120, 700 140 C 1000 160, 1100 40, 1760 60" stroke="#2e2f86" stroke-width="80"/>
+      <path d="M -40 260 C 300 260, 400 120, 700 140 C 1000 160, 1100 40, 1760 60" stroke="#fff" stroke-width="4" stroke-dasharray="20 18"/>
+    </svg>
+    <div class="kicker">Clase 3 · Trabajar como un equipo</div>
+    <h1 style="margin-top:18px">GITHUB Y EL<br>AGENTE A FONDO</h1>
+    <div style="margin-top:30px;display:flex;gap:14px"><span class="pill">Proyecto guía: Mis Tareas</span><span class="pill" style="background:var(--coral)">+ bonus: SSH y Herdr</span></div>
+  </section>
+
+  <!-- Hoy -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-r"></div>
+    <div class="kicker">El plan de hoy</div>
+    <h2>Cuatro paradas</h2>
+    <div class="body" style="gap:34px">
+      <div class="stack" style="width:270px"><div class="bubble sm bg-coral">🕰️</div><div class="label">1 · Git y GitHub</div><div class="sub">Guardar, compartir y revisar</div></div>
+      <div class="arrow">→</div>
+      <div class="stack" style="width:270px"><div class="bubble sm bg-green">🌳</div><div class="label">2 · Worktrees</div><div class="sub">Varias ramas a la vez</div></div>
+      <div class="arrow">→</div>
+      <div class="stack" style="width:270px"><div class="bubble sm bg-blue">🧠</div><div class="label">3 · El agente</div><div class="sub">CLAUDE.md y skills</div></div>
+      <div class="arrow">→</div>
+      <div class="stack" style="width:270px"><div class="bubble sm bg-yellow">🛰️</div><div class="label">4 · Bonus</div><div class="sub">SSH y Herdr (opcional)</div></div>
+    </div>
+    <div class="card note" style="margin-bottom:10px">💡 En la clase 2 escribimos prompts larguísimos. Hoy le enseñamos las reglas al agente <b>una sola vez</b>.</div>
+  </section>
+
+  <!-- ============ 01 GIT Y GITHUB ============ -->
+  <section class="slide section" style="--c: var(--coral)">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div><div class="deco ring d-ring-g"></div>
+    <div class="num">01</div>
+    <h2>Git y GitHub</h2>
+    <div class="lead">Guardar, compartir y revisar el código</div>
+  </section>
+
+  <!-- Commits -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div>
+    <div class="kicker">Git</div>
+    <h2>Puntos de guardado del proyecto</h2>
+    <div class="body" style="flex-direction:column;gap:60px">
+      <div class="commits">
+        <div class="commit"><div class="dot">a1f</div><div class="msg">Crea la tabla de tareas</div></div>
+        <div class="commit"><div class="dot">7c2</div><div class="msg">Agrega POST /api/tareas</div></div>
+        <div class="commit"><div class="dot">e90</div><div class="msg">Pantalla de la lista</div></div>
+        <div class="commit"><div class="dot">3bd</div><div class="msg">Arregla el filtro</div></div>
+        <div class="commit"><div class="dot now">HOY</div><div class="msg">Agrega etiquetas</div></div>
+      </div>
+      <div class="card note">📸 Un <b>commit</b> es una foto de todo el proyecto, con un mensaje de qué cambió. Puedes volver a cualquier foto.</div>
+    </div>
+  </section>
+
+  <!-- El viaje de un cambio -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-r"></div>
+    <div class="kicker">Git</div>
+    <h2>El viaje de un cambio</h2>
+    <div class="body" style="gap:18px">
+      <div class="lugar"><div class="ico">📁</div><div class="t">Tu carpeta</div><div class="d">Editas archivos (tú o el agente)</div></div>
+      <div class="arrow"><small>git add</small>→</div>
+      <div class="lugar"><div class="ico">📦</div><div class="t">Preparado</div><div class="d">Eliges qué entra en la foto</div></div>
+      <div class="arrow"><small>git commit</small>→</div>
+      <div class="lugar"><div class="ico">🕰️</div><div class="t">Historial</div><div class="d">La foto queda en tu computadora</div></div>
+      <div class="arrow"><small>git push</small>→</div>
+      <div class="lugar" style="background:var(--navy)"><div class="ico">☁️</div><div class="t" style="color:#fff">GitHub</div><div class="d" style="color:#c9cbf3">Copia en la nube para el equipo</div></div>
+    </div>
+    <div class="center small" style="margin-bottom:10px">Y de vuelta: <code>git pull</code> trae a tu carpeta lo que otros subieron.</div>
+  </section>
+
+  <!-- Comandos -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div>
+    <div class="kicker">Git en la terminal</div>
+    <h2>Los comandos del día a día</h2>
+    <div class="body">
+      <div class="terminal" style="width:1180px">
+<div class="linea linea-cmd"><span><span class="m">$</span> git status <span class="m">               # ¿qué cambió?</span></span><button type="button" class="copiar" data-copiar="git status">Copiar</button></div>
+<div class="linea linea-cmd"><span><span class="m">$</span> git diff <span class="m">                 # ver los cambios línea por línea</span></span><button type="button" class="copiar" data-copiar="git diff">Copiar</button></div>
+<div class="linea linea-cmd"><span><span class="m">$</span> git add . <span class="m">                # preparar todo</span></span><button type="button" class="copiar" data-copiar="git add .">Copiar</button></div>
+<div class="linea linea-cmd"><span><span class="m">$</span> git commit -m <span class="y">"Agrega filtro de tareas hechas"</span></span><button type="button" class="copiar" data-copiar="git commit -m &quot;Agrega filtro de tareas hechas&quot;">Copiar</button></div>
+<div class="linea linea-cmd"><span><span class="m">$</span> git log --oneline <span class="m">        # el historial, una línea por foto</span></span><button type="button" class="copiar" data-copiar="git log --oneline">Copiar</button></div>
+<div class="linea linea-cmd"><span><span class="m">$</span> git push <span class="m">                 # subir a GitHub</span></span><button type="button" class="copiar" data-copiar="git push">Copiar</button></div>
+<div class="linea linea-cmd"><span><span class="m">$</span> git pull <span class="m">                 # bajar lo nuevo</span></span><button type="button" class="copiar" data-copiar="git pull">Copiar</button></div>
+      </div>
+    </div>
+    <div class="center small">Un buen mensaje dice <b>qué</b> cambió, en una frase. El agente los escribe bien si se lo pides.</div>
+  </section>
+
+  <!-- Ramas -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-r"></div>
+    <div class="kicker">Ramas</div>
+    <h2>Trabajar sin romper <code>main</code></h2>
+    <div class="body" style="gap:60px">
+      <svg width="700" height="320" viewBox="0 0 700 320" font-family="JetBrains Mono, monospace" font-weight="700">
+        <path d="M 30 230 L 670 230" stroke="#2e2f86" stroke-width="12" stroke-linecap="round"/>
+        <path d="M 170 230 C 220 230, 220 100, 280 100 L 470 100 C 530 100, 530 230, 580 230" stroke="#f2666a" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <g fill="#fff" stroke="#2e2f86" stroke-width="7"><circle cx="70" cy="230" r="22"/><circle cx="170" cy="230" r="22"/><circle cx="360" cy="230" r="22"/></g>
+        <circle cx="580" cy="230" r="26" fill="#2e2f86"/>
+        <g fill="#fff" stroke="#f2666a" stroke-width="7"><circle cx="300" cy="100" r="22"/><circle cx="380" cy="100" r="22"/><circle cx="460" cy="100" r="22"/></g>
+        <text x="30" y="290" fill="#2e2f86" font-size="24">main</text>
+        <text x="270" y="50" fill="#f2666a" font-size="24">filtro-hechas</text>
+        <text x="530" y="290" fill="#8a8aa3" font-size="20">merge</text>
+        <text x="300" y="290" fill="#8a8aa3" font-size="20">arreglo urgente</text>
+      </svg>
+      <div class="terminal" style="width:560px;font-size:20px">
+<div class="linea"><span class="m"># crear la rama y pasarte a ella</span></div>
+<div class="linea"><span class="m">$</span> git switch -c filtro-hechas</div>
+<div class="linea"><span class="m"># ...commits en la rama...</span></div>
+<div class="linea"><span class="m"># volver y unirla</span></div>
+<div class="linea"><span class="m">$</span> git switch main</div>
+<div class="linea"><span class="m">$</span> git merge filtro-hechas</div>
+      </div>
+    </div>
+    <div class="center small">Una rama es una línea de trabajo aparte. <code>main</code> siempre funciona; lo nuevo se prueba en su rama.</div>
+  </section>
+
+  <!-- GitHub -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div>
+    <div class="kicker">GitHub</div>
+    <h2>El repo en la nube</h2>
+    <div class="body" style="gap:50px;align-items:stretch">
+      <div class="card" style="width:500px">
+        <h3>Para qué sirve</h3>
+        <ul>
+          <li>Copia de seguridad del historial</li>
+          <li>Compartir: <code>git clone</code> y listo</li>
+          <li>Pull Requests: revisar antes de unir</li>
+          <li>Issues: la lista de pendientes</li>
+          <li>Actions: pruebas automáticas en cada cambio</li>
+        </ul>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:center">
+        <div class="code-title">Así publicamos este curso (con la CLI <code>gh</code>)</div>
+        <div class="terminal" style="width:780px;font-size:19px">
+<div class="linea"><span class="m">$</span> git init</div>
+<div class="linea"><span class="m">$</span> git add -A</div>
+<div class="linea"><span class="m">$</span> git commit -m <span class="y">"Curso: clases 1 y 2"</span></div>
+<div class="linea"><span class="m">$</span> gh repo create curso-software-con-ai --public \</div>
+<div class="linea">    --source=. --push</div>
+<div class="linea"><span class="c">✓ github.com/josuecjmm/curso-software-con-ai</span></div>
+<div class="linea"><span class="m"># y cualquiera lo baja con:</span></div>
+<div class="linea linea-cmd"><span><span class="m">$</span> git clone https://github.com/josuecjmm/curso-software-con-ai</span><button type="button" class="copiar" data-copiar="git clone https://github.com/josuecjmm/curso-software-con-ai">Copiar</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pull Request -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-r"></div>
+    <div class="kicker">Pull Requests</div>
+    <h2>Proponer un cambio y revisarlo</h2>
+    <div class="body" style="flex-direction:column;gap:40px">
+      <div class="pasos" style="width:100%">
+        <div class="paso-card"><div class="n">1</div><div class="t">Rama</div><div class="d"><code>git switch -c etiquetas</code></div></div>
+        <div class="paso-card"><div class="n">2</div><div class="t">Commits</div><div class="d">Pasos pequeños con buenos mensajes</div></div>
+        <div class="paso-card"><div class="n">3</div><div class="t">Push</div><div class="d"><code>git push -u origin etiquetas</code></div></div>
+        <div class="paso-card" style="--c:var(--blue-ink)"><div class="n">4</div><div class="t">PR</div><div class="d">Qué cambia, por qué y cómo probarlo. <code>gh pr create</code></div></div>
+        <div class="paso-card" style="--c:var(--green-ink)"><div class="n">5</div><div class="t">Revisión + merge</div><div class="d">Alguien comenta, corriges, se une a <code>main</code></div></div>
+      </div>
+      <div class="card note">👀 Nadie sube directo a <code>main</code>. Todo pasa por un PR, aunque lo haya escrito el agente.</div>
+    </div>
+  </section>
+
+  <!-- Demo con AI: git -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div>
+    <div class="kicker">Demo con AI</div>
+    <h2>Que el agente haga el flujo completo</h2>
+    <div class="body" style="gap:40px;align-items:stretch">
+      <div class="card" style="flex:1">
+        <span class="tag bg-coral" style="color:#fff">Prompt 1 · el cambio</span>
+        <div class="prompt">Crea una rama llamada filtro-hechas. Agrega un filtro para ver solo las tareas hechas. Haz commit con un buen mensaje, súbela y abre un PR con qué cambia y los pasos para probarlo.</div>
+        <button type="button" class="copiar copiar-prompt" data-copiar="Crea una rama llamada filtro-hechas. Agrega un filtro para ver solo las tareas hechas. Haz commit con un buen mensaje, súbela y abre un PR con qué cambia y los pasos para probarlo.">Copiar prompt</button>
+      </div>
+      <div class="card" style="flex:1">
+        <span class="tag bg-blue" style="color:#fff">Prompt 2 · la revisión</span>
+        <div class="prompt">Revisa el PR que acabas de abrir como si fueras otra persona del equipo. Dime qué puede fallar, qué falta probar y qué cambiarías.</div>
+        <button type="button" class="copiar copiar-prompt" data-copiar="Revisa el PR que acabas de abrir como si fueras otra persona del equipo. Dime qué puede fallar, qué falta probar y qué cambiarías.">Copiar prompt</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 WORKTREES ============ -->
+  <section class="slide section" style="--c: var(--green-ink)">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div><div class="deco ring d-ring-g"></div>
+    <div class="num">02</div>
+    <h2>Worktrees</h2>
+    <div class="lead">Varias ramas abiertas a la vez</div>
+  </section>
+
+  <!-- Qué es un worktree -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-r"></div>
+    <div class="kicker">Worktrees</div>
+    <h2>Un repo, varias carpetas</h2>
+    <div class="body" style="gap:50px">
+      <div style="display:flex;flex-direction:column;gap:26px;width:620px">
+        <div class="card" style="padding:26px 30px">
+          <h3>😩 El problema</h3>
+          <p>Un agente está a mitad de una función y llega un error urgente. Con una sola carpeta, cambiar de rama lo interrumpe y mezcla los cambios.</p>
+        </div>
+        <div class="terminal" style="font-size:16px;padding:24px 28px">
+<div class="linea"><span class="m"># otra carpeta, otra rama, el mismo repo</span></div>
+<div class="linea"><span class="m">$</span> git worktree add ../mis-tareas-bug -b arreglo-login</div>
+<div class="linea"><span class="m">$</span> git worktree list</div>
+<div class="linea"><span class="m">$</span> git worktree remove ../mis-tareas-bug</div>
+        </div>
+      </div>
+      <div class="wt">
+        <div class="repo">.git · un solo historial</div>
+        <div class="arrow" style="font-size:40px">↙ ↓ ↘</div>
+        <div class="ramas">
+          <div class="carpeta" style="--edge:#22c55e"><b>mis-tareas/</b><span>main</span></div>
+          <div class="carpeta" style="--edge:#f2666a"><b>mis-tareas-bug/</b><span>arreglo-login</span></div>
+          <div class="carpeta" style="--edge:#3b82f6"><b>mis-tareas-etiq/</b><span>etiquetas</span></div>
+        </div>
+        <div class="small center" style="margin-top:6px">🤖 Un agente en cada carpeta, sin pisarse</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Colores por worktree -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div>
+    <div class="kicker">Mi truco</div>
+    <h2>Un color por worktree</h2>
+    <div class="body" style="gap:34px">
+      <div>
+        <div class="win" style="--dark:#14532d;--edge:#22c55e"><div class="titulo"><i></i><i></i><i></i><span>🟢 verde</span></div><div class="medio"><div class="actividad"></div><div class="editor"><b style="width:70%"></b><b style="width:90%"></b><b style="width:55%"></b><b style="width:80%"></b></div></div><div class="estado">mis-tareas-verde</div></div>
+        <div class="win-label">🟢 verde<small>arreglo-login</small></div>
+      </div>
+      <div>
+        <div class="win" style="--dark:#1e3a8a;--edge:#3b82f6"><div class="titulo"><i></i><i></i><i></i><span>🔵 azul</span></div><div class="medio"><div class="actividad"></div><div class="editor"><b style="width:60%"></b><b style="width:85%"></b><b style="width:75%"></b><b style="width:40%"></b></div></div><div class="estado">mis-tareas-azul</div></div>
+        <div class="win-label">🔵 azul<small>etiquetas</small></div>
+      </div>
+      <div>
+        <div class="win" style="--dark:#7c2d12;--edge:#f97316"><div class="titulo"><i></i><i></i><i></i><span>🟠 naranja</span></div><div class="medio"><div class="actividad"></div><div class="editor"><b style="width:80%"></b><b style="width:50%"></b><b style="width:90%"></b><b style="width:65%"></b></div></div><div class="estado">mis-tareas-naranja</div></div>
+        <div class="win-label">🟠 naranja<small>revisar un PR</small></div>
+      </div>
+    </div>
+    <div class="card note" style="margin-bottom:10px">🎨 Cada worktree abre VS Code con su color. De un vistazo sé <b>en qué rama estoy</b> y <b>qué agente</b> trabaja ahí.</div>
+  </section>
+
+  <!-- Crear un worktree con color -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-r"></div>
+    <div class="kicker">Mi truco · paso a paso</div>
+    <h2>Crear un worktree con color</h2>
+    <div class="body" style="gap:36px;align-items:stretch">
+      <div style="display:flex;flex-direction:column;gap:18px;width:760px">
+        <div class="terminal" style="font-size:17px;padding:20px 26px;line-height:1.6">
+<div class="linea"><span class="m"># 1 · el worktree, con su rama</span></div>
+<div class="linea linea-cmd"><span><span class="m">$</span> git worktree add ../mis-tareas-verde -b arreglo-login</span><button type="button" class="copiar" data-copiar="git worktree add ../mis-tareas-verde -b arreglo-login">Copiar</button></div>
+<div class="linea"><span class="m"># 3 · abrirlo con su color</span></div>
+<div class="linea linea-cmd"><span><span class="m">$</span> code ../mis-tareas-verde.code-workspace</span><button type="button" class="copiar" data-copiar="code ../mis-tareas-verde.code-workspace">Copiar</button></div>
+        </div>
+        <div><div class="code-title"># 2 · mis-tareas-verde.code-workspace (al lado de la carpeta)</div>
+        <div class="code" style="font-size:16px;padding:18px 24px">{
+  <span class="s">"folders"</span>: [{ <span class="s">"name"</span>: <span class="s">"🟢 verde"</span>, <span class="s">"path"</span>: <span class="s">"mis-tareas-verde"</span> }],
+  <span class="s">"settings"</span>: {
+    <span class="s">"workbench.colorCustomizations"</span>: {
+      <span class="s">"titleBar.activeBackground"</span>: <span class="f">"#14532d"</span>,
+      <span class="s">"activityBar.background"</span>:    <span class="f">"#14532d"</span>,
+      <span class="s">"statusBar.background"</span>:      <span class="f">"#22c55e"</span>
+    }
+  }
+}</div></div>
+      </div>
+      <div class="card" style="flex:1;display:flex;flex-direction:column">
+        <span class="tag bg-green" style="color:var(--ink);align-self:flex-start">O pídeselo al agente</span>
+        <div class="prompt" style="font-size:21px">Crea un worktree de este repo en ../mis-tareas-verde con una rama nueva llamada arreglo-login. Al lado, crea mis-tareas-verde.code-workspace que abra esa carpeta con el nombre "🟢 verde" y pinte de verde la barra de título, la barra de actividad y la barra de estado (workbench.colorCustomizations). Después ábrelo con code.</div>
+        <button type="button" class="copiar copiar-prompt" style="align-self:flex-start" data-copiar="Crea un worktree de este repo en ../mis-tareas-verde con una rama nueva llamada arreglo-login. Al lado, crea mis-tareas-verde.code-workspace que abra esa carpeta con el nombre &quot;🟢 verde&quot; y pinte de verde la barra de título, la barra de actividad y la barra de estado (workbench.colorCustomizations). Después ábrelo con code.">Copiar prompt</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 EL AGENTE ============ -->
+  <section class="slide section" style="--c: var(--blue-ink)">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div><div class="deco ring d-ring-g"></div>
+    <div class="num">03</div>
+    <h2>El agente a fondo</h2>
+    <div class="lead">Enseñarle las reglas del proyecto</div>
+  </section>
+
+  <!-- CLAUDE.md -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-r"></div>
+    <div class="kicker">Instrucciones permanentes</div>
+    <h2><code>CLAUDE.md</code>: la memoria del proyecto</h2>
+    <div class="body" style="gap:50px">
+      <div class="card" style="width:520px">
+        <ul>
+          <li>Un archivo en la raíz del repo</li>
+          <li>El agente lo lee <b>al empezar cada conversación</b></li>
+          <li>Stack, comandos y reglas de la casa</li>
+          <li>Corto: todo lo que está ahí ocupa contexto siempre</li>
+          <li>Otros agentes usan <code>AGENTS.md</code> o reglas de Cursor: misma idea</li>
+        </ul>
+      </div>
+      <div><div class="code-title">CLAUDE.md</div>
+      <div class="code" style="font-size:19px"><span class="k"># Mis Tareas</span>
+
+<span class="f">## Stack</span>
+Backend Express + SQLite · Frontend React + Vite
+Pruebas con Playwright
+
+<span class="f">## Comandos</span>
+npm run db:reset · npm run typecheck · npm test
+
+<span class="f">## Reglas</span>
+- Nada de nombres de una letra
+- Tipos en types/, valores fijos en constants/
+- Textos para la persona, en español
+- Cada cambio de la API, con su prueba</div></div>
+    </div>
+  </section>
+
+  <!-- Qué es un skill -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div>
+    <div class="kicker">Skills</div>
+    <h2>Un manual que se abre cuando hace falta</h2>
+    <div class="body" style="gap:40px;align-items:stretch">
+      <div style="display:flex;flex-direction:column;gap:22px;width:640px">
+        <div class="code" style="font-size:19px"><span class="f">.claude/skills/</span>    <span class="c">← del proyecto</span>
+└── <span class="f">backend/</span>
+    ├── SKILL.md   <span class="c">← lo que lee el agente</span>
+    └── scripts/   <span class="c">← opcional</span>
+
+<span class="f">~/.claude/skills/</span>  <span class="c">← personales</span></div>
+        <div class="code" style="font-size:19px"><span class="c">---</span>
+<span class="n">name</span>: backend
+<span class="n">description</span>: Cómo está hecha la API. Úsalo al
+  tocar rutas, base de datos o login.
+<span class="c">---</span>
+<span class="k"># Backend</span>
+Las decisiones, el porqué y los pasos...</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:22px;flex:1">
+        <div class="card" style="padding:26px 30px"><h3>🔎 Cómo funciona</h3><p>El agente solo lee la <b>descripción</b> de cada skill. Si la tarea coincide, abre el resto. También lo llamas tú: <code>/backend</code>.</p></div>
+        <div class="card" style="padding:26px 30px"><h3>⚖️ CLAUDE.md vs. skill</h3><p><b>CLAUDE.md</b>: siempre cargado, corto.<br><b>Skill</b>: solo cuando hace falta, puede ser largo y traer scripts.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills de Mis Tareas -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-r"></div>
+    <div class="kicker">Ejemplo · Mis Tareas de la clase 2</div>
+    <h2>Un skill por capa del proyecto</h2>
+    <div class="body" style="gap:30px;align-items:stretch">
+      <div class="card" style="flex:1;border-top:12px solid var(--blue)">
+        <h3>🖥️ backend</h3>
+        <ul>
+          <li>Express + SQLite (<code>node:sqlite</code>)</li>
+          <li><code>routes/</code> → <code>controllers/</code> → <code>models/</code>: el SQL solo en los modelos</li>
+          <li>Migraciones con <code>up</code> y <code>down</code>; nunca editar una vieja</li>
+          <li>Códigos y mensajes de error en <code>constants/</code></li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1;border-top:12px solid var(--coral)">
+        <h3>📱 frontend</h3>
+        <ul>
+          <li>React + Vite, estilos en CSS normal</li>
+          <li>Un componente por archivo, export con nombre</li>
+          <li>Estado en <code>hooks/</code>, lógica pura en <code>lib/</code></li>
+          <li>Tipos de la API desde el backend; textos en español en <code>constants/</code></li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1;border-top:12px solid var(--green)">
+        <h3>🎭 pruebas</h3>
+        <ul>
+          <li>Playwright: <code>api.spec.ts</code> y <code>frontend.spec.ts</code></li>
+          <li>Datos de ejemplo desde <code>constantes.ts</code></li>
+          <li>Nunca IDs ni totales escritos a mano</li>
+          <li>Lo que una prueba crea, lo borra con <code>try/finally</code></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card note" style="margin-top:26px">🔑 Lo que en la clase 2 repetíamos en cada prompt, ahora vive en un skill. Con cada regla, <b>su porqué</b>.</div>
+  </section>
+
+  <!-- Skills personales -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div>
+    <div class="kicker">Mis skills personales</div>
+    <h2>Flujos que repito en todos los proyectos</h2>
+    <div class="body" style="gap:34px;align-items:stretch">
+      <div class="card" style="flex:1">
+        <div class="slash">/pr-feedback</div>
+        <p style="margin-top:12px">Convierte los comentarios de un PR en una página: cada comentario con su código, un estado (Abierto, Arreglado…) y un botón <b>"Copiar prompt"</b> para que el agente lo arregle.</p>
+        <div class="flujo"><span>PR con comentarios</span><i>→</i><span>página</span><i>→</i><span>copiar prompt</span><i>→</i><span>agente arregla</span><i>→</i><span>✅ Arreglado</span></div>
+      </div>
+      <div class="card" style="flex:1">
+        <div class="slash">/code-review-page</div>
+        <p style="margin-top:12px">Reviso el código que escribió el agente como si fuera un PR de GitHub: comento líneas, copio todos los comentarios y se los paso. La página vuelve solo con lo que cambió.</p>
+        <div class="flujo"><span>agente escribe</span><i>→</i><span>reviso y comento</span><i>→</i><span>copiar todo</span><i>→</i><span>agente corrige</span><i>→</i><span>🔁 otra ronda</span></div>
+      </div>
+    </div>
+    <div class="center small" style="margin-top:20px">Viven en <code>~/.claude/skills/</code>, así que sirven en todos mis repos. Por dentro usan <code>gh</code> y <code>git diff</code>.</div>
+  </section>
+
+  <!-- Las otras piezas -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-r"></div>
+    <div class="kicker">La caja de herramientas</div>
+    <h2>Las otras piezas del agente</h2>
+    <div class="body">
+      <div class="grid3" style="width:100%">
+        <div class="pieza"><div class="ico">⚡</div><div class="t">Slash commands</div><div class="d">Atajos para flujos repetidos: <code>/review</code>, <code>/deploy</code></div></div>
+        <div class="pieza"><div class="ico">🤝</div><div class="t">Subagentes</div><div class="d">Especialistas a los que el agente delega una parte del trabajo</div></div>
+        <div class="pieza"><div class="ico">🪝</div><div class="t">Hooks</div><div class="d">Algo automático antes o después: formatear tras cada edición</div></div>
+        <div class="pieza"><div class="ico">🔌</div><div class="t">MCP</div><div class="d">Conectar el agente a GitHub, Supabase, Figma, Slack…</div></div>
+        <div class="pieza"><div class="ico">🔐</div><div class="t">Permisos</div><div class="d">Qué puede hacer sin preguntarte y qué no</div></div>
+        <div class="pieza"><div class="ico">🧠</div><div class="t">Memoria</div><div class="d">Lo que recuerda de ti entre conversaciones</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo con AI: CLAUDE.md + skill -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div>
+    <div class="kicker">Demo con AI</div>
+    <h2>Escribir las reglas una vez</h2>
+    <div class="body" style="gap:40px;align-items:stretch">
+      <div class="card" style="flex:1">
+        <span class="tag bg-blue" style="color:#fff">Prompt 1 · CLAUDE.md</span>
+        <div class="prompt">Lee este proyecto y crea un CLAUDE.md corto: qué es, el stack, los comandos para correrlo y probarlo, y las reglas de código que ves que se repiten.</div>
+        <button type="button" class="copiar copiar-prompt" data-copiar="Lee este proyecto y crea un CLAUDE.md corto: qué es, el stack, los comandos para correrlo y probarlo, y las reglas de código que ves que se repiten.">Copiar prompt</button>
+      </div>
+      <div class="card" style="flex:1">
+        <span class="tag bg-green" style="color:var(--ink)">Prompt 2 · un skill</span>
+        <div class="prompt">Crea un skill en .claude/skills/formularios que explique cómo validamos un formulario: qué se revisa, dónde van los mensajes de error y un ejemplo. Luego úsalo para agregar un campo de fecha límite.</div>
+        <button type="button" class="copiar copiar-prompt" data-copiar="Crea un skill en .claude/skills/formularios que explique cómo validamos un formulario: qué se revisa, dónde van los mensajes de error y un ejemplo. Luego úsalo para agregar un campo de fecha límite.">Copiar prompt</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 BONUS ============ -->
+  <section class="slide section" style="--c: var(--yellow-ink)">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div><div class="deco ring d-ring-g"></div>
+    <div class="num">04</div>
+    <h2>Bonus: SSH y Herdr</h2>
+    <div class="lead">Agentes en varias computadoras · opcional</div>
+  </section>
+
+  <!-- SSH -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-r"></div>
+    <div class="kicker">SSH</div>
+    <h2>La terminal de otra computadora</h2>
+    <div class="body" style="gap:30px">
+      <div class="stack"><div class="bubble sm bg-coral">💻</div><div class="label" style="font-size:24px">Laptop</div><div class="sub">Donde estás tú</div></div>
+      <div class="arrow"><small>ssh · cifrado</small>⟶</div>
+      <div class="stack"><div class="bubble sm bg-navy">🖥️</div><div class="label" style="font-size:24px">Mac Studio</div><div class="sub">Donde corre el agente</div></div>
+      <div class="terminal" style="width:700px;font-size:18px;margin-left:30px">
+<div class="linea"><span class="m"># 1 · crear tu llave (una vez)</span></div>
+<div class="linea"><span class="m">$</span> ssh-keygen -t ed25519</div>
+<div class="linea"><span class="m"># 2 · darle tu llave a la otra máquina</span></div>
+<div class="linea"><span class="m">$</span> ssh-copy-id yo@mac-studio.local</div>
+<div class="linea"><span class="m"># 3 · entrar</span></div>
+<div class="linea"><span class="m">$</span> ssh yo@mac-studio.local</div>
+<div class="linea"><span class="c">yo@mac-studio ~ %</span> <span class="m"># ya estás allá</span></div>
+      </div>
+    </div>
+    <div class="center small" style="margin-bottom:10px">Lo que escribes corre <b>allá</b>. En la Mac: Ajustes → General → Compartir → <b>Inicio de sesión remoto</b>.</div>
+  </section>
+
+  <!-- Herdr -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-bl"></div>
+    <div class="kicker">Herdr</div>
+    <h2>Todos mis agentes en una ventana</h2>
+    <div class="body" style="gap:40px">
+      <div class="herdr">
+        <div class="lado">
+          <div class="maquina">Esta computadora</div>
+          <div class="agente" style="--edge:#22c55e"><b>🟢 verde<small>arreglo-login</small></b><span class="estado trabaja">trabajando</span></div>
+          <div class="agente" style="--edge:#3b82f6"><b>🔵 azul<small>etiquetas</small></b><span class="estado espera">te espera</span></div>
+          <div class="agente" style="--edge:#f97316"><b>🟠 naranja<small>revisar-pr</small></b><span class="estado listo">listo</span></div>
+          <div class="maquina">MacBook Air · por SSH</div>
+          <div class="agente" style="--edge:#a78bfa"><b>clase-3<small>main</small></b><span class="estado trabaja">trabajando</span></div>
+        </div>
+        <div class="panel">
+<div><span class="m">$</span> hc machine add yo@macbook-air.local</div>
+<div><span class="c">✓ macbook-air conectada</span></div>
+<div>&nbsp;</div>
+<div><span class="m"># correr algo allá, desde aquí</span></div>
+<div><span class="m">$</span> hc run --on macbook-air <span class="y">"npm test"</span></div>
+<div><span class="c">✓ 24 pruebas pasaron</span></div>
+        </div>
+      </div>
+      <div class="card" style="width:330px;padding:26px">
+        <ul>
+          <li>Terminales y agentes que siguen corriendo aunque cierres la ventana</li>
+          <li>Otras máquinas, por SSH</li>
+          <li>Cada agente con su rama y el color de su worktree</li>
+          <li>Ves quién trabaja y quién te espera</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cierre -->
+  <section class="slide">
+    <div class="deco d-sun"></div><div class="deco dots d-dots-r"></div><div class="deco ring d-ring-g"></div>
+    <div class="kicker">Para la próxima clase</div>
+    <h2>Ejercicio</h2>
+    <div class="body" style="flex-direction:column;align-items:flex-start;gap:22px">
+      <div class="card" style="width:100%;padding:30px 40px">
+        <ul style="gap:16px">
+          <li style="font-size:26px">Sube <b>Mis Tareas</b> a GitHub</li>
+          <li style="font-size:26px">Abre tu primer PR y pídele a la AI que lo revise</li>
+          <li style="font-size:26px">Escribe el <code>CLAUDE.md</code> y un skill propio</li>
+          <li style="font-size:26px">Opcional: dos worktrees, cada uno con su color</li>
+        </ul>
+      </div>
+      <div class="small">Clase 4 · Flujo de trabajo y Deploy: tu app publicada en internet 🚀</div>
+    </div>
+  </section>
+
+  <div id="progress"></div><div id="car"></div><div id="count"></div>
+</div>
+<script>
+  const stage = document.getElementById("stage");
+  const slides = [...document.querySelectorAll(".slide")];
+  const car = document.getElementById("car");
+  const count = document.getElementById("count");
+  let current = 0;
+
+  /** Escala el escenario de 1600×900 para que quepa en la ventana. */
+  function fit() {
+    const scale = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  }
+
+  /** Muestra la slide pedida y mueve el carrito de la barra de progreso. */
+  function show(index) {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((slide, posicion) => slide.classList.toggle("active", posicion === current));
+    car.style.left = `${8 + (current / (slides.length - 1)) * (1600 - 40)}px`;
+    count.textContent = `${current + 1} / ${slides.length}`;
+    history.replaceState(null, "", `#${current + 1}`);
+  }
+
+  document.addEventListener("keydown", (evento) => {
+    // Espacio o Enter sobre un botón lo presionan, no avanzan la slide.
+    if (evento.target.tagName === "BUTTON" && [" ", "Enter"].includes(evento.key)) return;
+    if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(evento.key)) { evento.preventDefault(); show(current + 1); }
+    if (["ArrowLeft", "ArrowUp", "PageUp"].includes(evento.key)) { evento.preventDefault(); show(current - 1); }
+    if (evento.key === "Home") show(0);
+    if (evento.key === "End") show(slides.length - 1);
+    if (evento.key === "f") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+  document.addEventListener("click", (evento) => {
+    if (evento.target.closest("button, a")) return;
+    show(current + (evento.clientX < window.innerWidth / 3 ? -1 : 1));
+  });
+
+  /** Copia texto al portapapeles. Si el navegador no deja usar la API moderna, usa un textarea escondido. */
+  async function copiarTexto(texto) {
+    try {
+      await navigator.clipboard.writeText(texto);
+      return true;
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = texto;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      const copiado = document.execCommand("copy");
+      area.remove();
+      return copiado;
+    }
+  }
+
+  document.querySelectorAll(".copiar").forEach((boton) => {
+    const textoOriginal = boton.textContent;
+    boton.setAttribute("aria-label", `Copiar: ${boton.dataset.copiar}`);
+    boton.addEventListener("click", async (evento) => {
+      evento.stopPropagation(); // copiar nunca cambia de slide
+      const copiado = await copiarTexto(boton.dataset.copiar);
+      boton.textContent = copiado ? "¡Copiado!" : "No se pudo copiar";
+      boton.classList.toggle("copiado", copiado);
+      setTimeout(() => {
+        boton.textContent = textoOriginal;
+        boton.classList.remove("copiado");
+      }, 1500);
+    });
+  });
+
+  window.addEventListener("resize", fit);
+  fit();
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

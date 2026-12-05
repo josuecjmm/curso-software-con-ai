@@ -16,6 +16,8 @@ curso-software-con-ai/
     ├── presentacion.html
     ├── img/
     └── demo-clase-2/        Mis Tareas: base de datos + backend + frontend
+└── clase-3/
+    └── presentacion.html
 ```
 
 Las presentaciones son un solo archivo HTML. Para verlas, abre `presentacion.html` en el navegador. Las imágenes se cargan desde la carpeta `img/` de esa clase.
@@ -93,3 +95,14 @@ npm run dev:frontend              # http://localhost:5173
 ```
 
 El README de la demo explica las tablas, las migraciones, los endpoints y los comandos de la base de datos.
+
+---
+
+## Clase 3 · GitHub y el agente a fondo
+
+### Presentación (`clase-3/presentacion.html`)
+
+- **Git y GitHub:** commits, el viaje de un cambio (`add` → `commit` → `push`), ramas, publicar un repo con `gh`, Pull Requests.
+- **Worktrees:** varias ramas abiertas a la vez, cada una en su carpeta, y un color de VS Code por worktree.
+- **El agente a fondo:** `CLAUDE.md`, qué es un skill, ejemplos (skills de backend, frontend y pruebas para Mis Tareas, `/pr-feedback`, `/code-review-page`) y las otras piezas (slash commands, subagentes, hooks, MCP, permisos, memoria).
+- **Bonus opcional:** SSH para usar la terminal de otra computadora, y Herdr para ver los agentes de varias máquinas en una ventana.
