@@ -18,7 +18,23 @@ export const TEXTOS = {
   BUSCAR_USUARIO_EJEMPLO: "Buscar por nombre o email…",
   LISTA_USUARIOS: "Usuarios",
   USUARIO_ACTUAL: "(usuario actual)",
+  TAREA_REPETIDA: "Ya tienes una tarea pendiente con ese título.",
+  SUGERENCIAS_TAREA: "Sugerencias de tareas",
 } as const;
+
+/** De dónde viene cada sugerencia, tal como se ve junto a ella. */
+export const ORIGEN_SUGERENCIA = { "ya-usada": "Ya la usaste", comun: "Común" } as const;
+
+/** "1 sugerencia" / "4 sugerencias" / "Sin sugerencias", para el lector de pantalla. */
+export const sugerenciasMensaje = (cantidad: number) =>
+  cantidad === 0 ? "Sin sugerencias" : `${cantidad} ${cantidad === 1 ? "sugerencia" : "sugerencias"}`;
+
+/** "Se llenó "Comprar pan" con la etiqueta casa", para el lector de pantalla. */
+export const sugerenciaElegidaMensaje = (titulo: string, etiquetas: string[]) => {
+  if (etiquetas.length === 0) return `Se llenó "${titulo}"`;
+  const lista = etiquetas.length === 1 ? etiquetas[0] : `${etiquetas.slice(0, -1).join(", ")} y ${etiquetas.at(-1)}`;
+  return `Se llenó "${titulo}" con ${etiquetas.length === 1 ? "la etiqueta" : "las etiquetas"} ${lista}`;
+};
 
 /** "Tarea "Leer" agregada", para el lector de pantalla. */
 export const tareaAgregadaMensaje = (titulo: string) => `Tarea "${titulo}" agregada`;

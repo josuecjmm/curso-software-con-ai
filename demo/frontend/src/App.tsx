@@ -91,7 +91,9 @@ export function App() {
         <main className="tarjeta">
           <NuevaTarea
             etiquetas={etiquetas.estado === "listo" ? etiquetas.datos : []}
+            tareas={tareas}
             onAgregar={agregar}
+            onAnunciar={setAnuncio}
             deshabilitado={!usuarioId}
           />
           <ResumenTareas conteo={conteo} progreso={progreso} />

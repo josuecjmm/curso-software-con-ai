@@ -9,7 +9,7 @@
 //   GET     /api/tareas              Tareas de todos los usuarios (con sus etiquetas)
 //   GET     /api/tareas?usuarioId=1  Tareas de un usuario (con sus etiquetas)
 //   GET     /api/tareas/:id          Una tarea
-//   POST    /api/tareas              Crear una tarea
+//   POST    /api/tareas              Crear una tarea (409 si ya hay una pendiente con ese título)
 //   PUT     /api/tareas/:id          Reemplazar una tarea completa (título, hecha, prioridad, etiquetas)
 //   DELETE  /api/tareas/:id          Borrar una tarea
 //   GET     /api/db/tablas           (solo para clase) todas las tablas tal cual

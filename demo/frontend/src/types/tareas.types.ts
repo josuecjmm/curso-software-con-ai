@@ -48,3 +48,26 @@ export type ErrorFormularioUsuario = {
   campo: CampoUsuario;
   mensaje: string;
 };
+
+/** Una tarea de la lista fija de comunes, con el nombre de su etiqueta sugerida (o `null`). */
+export type TareaComun = {
+  titulo: string;
+  etiqueta: string | null;
+};
+
+/** De dónde sale una sugerencia: de las tareas del usuario o de la lista de comunes. */
+export type OrigenSugerencia = "ya-usada" | "comun";
+
+/** Una tarea que se puede sugerir al escribir el título. */
+export type SugerenciaTarea = {
+  titulo: string;
+  /** Nombres de las etiquetas que se marcan al elegirla. */
+  etiquetas: string[];
+  origen: OrigenSugerencia;
+};
+
+/** Una sugerencia encontrada por `buscarSugerencias`. */
+export type ResultadoSugerencia = SugerenciaTarea & {
+  /** Más alto, más arriba en la lista. */
+  puntaje: number;
+};

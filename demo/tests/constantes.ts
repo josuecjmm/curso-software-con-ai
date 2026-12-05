@@ -25,3 +25,21 @@ export const EMAIL_DE_ANA = "ana@ejemplo.com";
 export function emailUnico(prefijo: string): string {
   return `${prefijo}.${Date.now()}.${Math.random().toString(36).slice(2, 7)}@prueba.com`;
 }
+
+/**
+ * Un título que no se repite entre pruebas, para que no choquen (la API no deja repetir una tarea pendiente).
+ * @param texto - Inicio del título.
+ */
+export function tituloUnico(texto: string): string {
+  return `${texto} ${Date.now().toString().slice(-5)}${Math.random().toString(36).slice(2, 5)}`;
+}
+
+/** Tareas pendientes de cada usuario en `database/seed.ts`, para probar las repetidas. */
+export const PENDIENTES_DE_EJEMPLO = {
+  ana: "Estudiar JavaScript",
+  anaConAcento: "Preparar la presentación",
+  luis: "Pagar el internet",
+} as const;
+
+/** Una tarea hecha de Ana en `database/seed.ts`: se puede volver a agregar. */
+export const HECHA_DE_ANA = "Comprar pan";

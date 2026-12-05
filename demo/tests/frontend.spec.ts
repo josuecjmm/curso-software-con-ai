@@ -4,15 +4,15 @@
 // si una prueba encuentra el botón, un lector de pantalla también.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { EMAIL_DE_ANA, emailUnico } from "./constantes.ts";
-
-/**
- * Un título que no se repite entre pruebas, para que no choquen.
- * @param texto - Inicio del título.
- */
-function tituloUnico(texto: string): string {
-  return `${texto} ${Date.now().toString().slice(-5)}`;
-}
+import type { Tarea } from "mis-tareas-backend/types/api.types.ts";
+import {
+  EMAIL_DE_ANA,
+  emailUnico,
+  HECHA_DE_ANA,
+  PENDIENTES_DE_EJEMPLO,
+  tituloUnico,
+  USUARIOS_DE_EJEMPLO,
+} from "./constantes.ts";
 
 /**
  * El formulario "Nuevo usuario", para buscar dentro de él sin chocar con el de tareas.
@@ -465,5 +465,144 @@ test.describe("selector de usuario: casos negativos", () => {
     await expect(listaUsuarios(page).getByRole("option")).toHaveCount(8);
     // El lector de pantalla sí escucha cuántos hay en total
     await expect(page.getByRole("status").filter({ hasText: "encontrados" })).toHaveText("9 usuarios encontrados");
+  });
+});
+
+test.describe("autocomplete de nueva tarea", () => {
+  /**
+   * El campo "Nueva tarea", que es un combobox con sugerencias.
+   * @param page - La página.
+   */
+  function campoTitulo(page: Page) {
+    return page.getByRole("combobox", { name: "Nueva tarea" });
+  }
+
+  /**
+   * La lista de sugerencias (no la de prioridades, que también tiene opciones).
+   * @param page - La página.
+   */
+  function listaSugerencias(page: Page) {
+    return page.getByRole("listbox", { name: "Sugerencias de tareas" });
+  }
+
+  /**
+   * Borra por la API las tareas pendientes de Ana con ese título, para dejar la base como estaba.
+   * @param page - La página.
+   * @param titulo - Título exacto.
+   */
+  async function borrarPendientesDeAna(page: Page, titulo: string) {
+    const respuesta = await page.request.get("/api/tareas", { params: { usuarioId: USUARIOS_DE_EJEMPLO.ana } });
+    const tareas: Tarea[] = await respuesta.json();
+    for (const tarea of tareas.filter((candidata) => candidata.titulo === titulo && !candidata.hecha)) {
+      await page.request.delete(`/api/tareas/${tarea.id}`);
+    }
+  }
+
+  test("con menos de 3 letras no sugiere nada", async ({ page }) => {
+    await campoTitulo(page).fill("co");
+    await expect(listaSugerencias(page)).toHaveCount(0);
+    await expect(campoTitulo(page)).toHaveAttribute("aria-expanded", "false");
+
+    // Control: con 3 letras sí aparece
+    await campoTitulo(page).fill("com");
+    await expect(listaSugerencias(page)).toBeVisible();
+    await expect(campoTitulo(page)).toHaveAttribute("aria-expanded", "true");
+  });
+
+  test("sugiere comunes y ya usadas; ↓ y Enter llenan el título y la etiqueta sin agregar la tarea", async ({ page }) => {
+    await campoTitulo(page).fill("com");
+    const comprarPan = listaSugerencias(page).getByRole("option", { name: HECHA_DE_ANA, exact: true });
+    await expect(comprarPan).toContainText("Ya la usaste");
+    await expect(listaSugerencias(page).getByRole("option", { name: "Comprar leche" })).toContainText("Común");
+    await expect(page.getByRole("status").filter({ hasText: "sugerencia" })).toHaveText(/^\d+ sugerencias?$/);
+
+    // Nada está resaltado hasta presionar ↓
+    await expect(listaSugerencias(page).getByRole("option", { selected: true })).toHaveCount(0);
+    await campoTitulo(page).press("ArrowDown");
+    await expect(comprarPan).toHaveAttribute("aria-selected", "true");
+    await campoTitulo(page).press("Enter");
+
+    await expect(campoTitulo(page)).toHaveValue(HECHA_DE_ANA);
+    await expect(campoTitulo(page)).toBeFocused();
+    await expect(listaSugerencias(page)).toHaveCount(0);
+    await expect(page.getByRole("checkbox", { name: "casa" })).toBeChecked();
+    await expect(page.getByRole("status").filter({ hasText: "Se llenó" })).toHaveText(
+      `Se llenó "${HECHA_DE_ANA}" con la etiqueta casa`,
+    );
+    // Elegir no agrega: sigue habiendo una sola "Comprar pan"
+    await expect(page.getByRole("checkbox", { name: HECHA_DE_ANA, exact: true })).toHaveCount(1);
+  });
+
+  test("encuentra sin acentos ni mayúsculas, en cualquier orden y con errores de tipeo", async ({ page }) => {
+    const casos = [
+      { busqueda: "REUNION", encuentra: "Preparar la reunión" },
+      { busqueda: "pan comprar", encuentra: HECHA_DE_ANA },
+      { busqueda: "leceh", encuentra: "Comprar leche" },
+      { busqueda: "matematicas", encuentra: "Hacer la tarea de matemáticas" },
+    ];
+    for (const caso of casos) {
+      await campoTitulo(page).fill(caso.busqueda);
+      await expect(listaSugerencias(page).getByRole("option", { name: caso.encuentra, exact: true })).toBeVisible();
+    }
+  });
+
+  test("no sugiere las tareas que ya están pendientes", async ({ page }) => {
+    // Control: la común que empieza igual sí aparece
+    await campoTitulo(page).fill("estudiar");
+    await expect(listaSugerencias(page).getByRole("option", { name: "Estudiar para el examen" })).toBeVisible();
+    await expect(listaSugerencias(page).getByRole("option", { name: PENDIENTES_DE_EJEMPLO.ana })).toHaveCount(0);
+
+    await campoTitulo(page).fill("estudiar java");
+    await expect(listaSugerencias(page)).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: "sugerencias" })).toHaveText("Sin sugerencias");
+  });
+
+  test("un clic en una sugerencia sin etiqueta solo llena el título", async ({ page }) => {
+    await campoTitulo(page).fill("gimnasio");
+    await listaSugerencias(page).getByRole("option", { name: "Ir al gimnasio" }).click();
+    await expect(campoTitulo(page)).toHaveValue("Ir al gimnasio");
+    await expect(campoTitulo(page)).toBeFocused();
+    await expect(page.getByRole("group", { name: "Etiquetas" }).getByRole("checkbox", { checked: true })).toHaveCount(0);
+  });
+
+  test("Esc cierra la lista y Enter sin elegir agrega lo escrito; después no deja repetirla", async ({ page }) => {
+    try {
+      await campoTitulo(page).fill(HECHA_DE_ANA);
+      await expect(listaSugerencias(page)).toBeVisible();
+      await campoTitulo(page).press("Escape");
+      await expect(listaSugerencias(page)).toHaveCount(0);
+      await expect(campoTitulo(page)).toHaveValue(HECHA_DE_ANA);
+
+      // Con la lista abierta y nada resaltado, Enter agrega lo escrito
+      await campoTitulo(page).fill("");
+      await campoTitulo(page).fill(HECHA_DE_ANA);
+      await expect(listaSugerencias(page)).toBeVisible();
+      await campoTitulo(page).press("Enter");
+      await expect(page.getByRole("checkbox", { name: HECHA_DE_ANA, exact: true })).toHaveCount(2);
+
+      // Ya la tiene pendiente: con otras mayúsculas y espacios tampoco se puede
+      await campoTitulo(page).fill("  comprar   PAN ");
+      await campoTitulo(page).press("Enter");
+      await expect(page.getByRole("alert")).toHaveText("Ya tienes una tarea pendiente con ese título.");
+      await expect(campoTitulo(page)).toHaveAttribute("aria-invalid", "true");
+      await expect(campoTitulo(page)).toBeFocused();
+      await expect(page.getByRole("checkbox", { name: HECHA_DE_ANA, exact: true })).toHaveCount(2);
+
+      // Y ya no aparece como sugerencia
+      await campoTitulo(page).fill("comprar");
+      await expect(listaSugerencias(page).getByRole("option", { name: "Comprar leche" })).toBeVisible();
+      await expect(listaSugerencias(page).getByRole("option", { name: HECHA_DE_ANA, exact: true })).toHaveCount(0);
+    } finally {
+      await borrarPendientesDeAna(page, HECHA_DE_ANA);
+    }
+  });
+
+  test("con las sugerencias abiertas no hay problemas de accesibilidad detectables (axe)", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await campoTitulo(page).fill("pagar");
+    await campoTitulo(page).press("ArrowDown");
+    await expect(listaSugerencias(page).getByRole("option", { selected: true })).toHaveCount(1);
+    const resultado = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    expect(resultado.violations).toEqual([]);
   });
 });

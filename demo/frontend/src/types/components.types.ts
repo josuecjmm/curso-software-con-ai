@@ -1,7 +1,7 @@
 // Props de todos los componentes.
 import type { RefObject } from "react";
 import type { Etiqueta, NuevoUsuarioInput, Tarea, Usuario } from "./api.types.ts";
-import type { ConteoTareas, Filtro, NuevaTareaFormulario } from "./tareas.types.ts";
+import type { ConteoTareas, Filtro, NuevaTareaFormulario, ResultadoSugerencia } from "./tareas.types.ts";
 import type { ResultadoBusquedaUsuario } from "./usuarios.types.ts";
 
 export type EncabezadoProps = {
@@ -49,8 +49,34 @@ export type AnuncioLectorProps = {
 
 export type NuevaTareaProps = {
   etiquetas: Etiqueta[];
+  /** Todas las tareas del usuario: dan las sugerencias ya usadas y sirven para no repetir una pendiente. */
+  tareas: Tarea[];
   onAgregar: (datos: NuevaTareaFormulario) => Promise<void>;
+  /** Manda un aviso al lector de pantalla (la región "en vivo" única de la app). */
+  onAnunciar: (mensaje: string) => void;
   deshabilitado: boolean;
+};
+
+export type SugerenciasTareaProps = {
+  id: string;
+  sugerencias: ResultadoSugerencia[];
+  /** Palabras escritas, normalizadas, para resaltarlas. */
+  terminos: string[];
+  /** Posición de la sugerencia resaltada con el teclado, o -1 si ninguna. */
+  indiceActivo: number;
+  /** Id de la opción en esa posición (lo usa `aria-activedescendant`). */
+  idOpcion: (indice: number) => string;
+  onElegir: (sugerencia: ResultadoSugerencia) => void;
+  onResaltar: (indice: number) => void;
+};
+
+export type OpcionSugerenciaProps = {
+  id: string;
+  sugerencia: ResultadoSugerencia;
+  terminos: string[];
+  activa: boolean;
+  onElegir: () => void;
+  onResaltar: () => void;
 };
 
 export type ResumenTareasProps = {

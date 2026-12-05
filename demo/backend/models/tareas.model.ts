@@ -2,6 +2,7 @@
 // "?" son parámetros: los valores viajan separados del SQL, así nadie puede inyectar SQL.
 import type { DatabaseSync } from "node:sqlite";
 import { ERROR_LLAVE_FORANEA } from "../constants/db.ts";
+import { tituloComparable } from "../lib/texto.ts";
 import { enTransaccion } from "../lib/transaccion.ts";
 import type { Etiqueta, NuevaTareaInput, Tarea, TareaActualizadaInput } from "../types/api.types.ts";
 import type { TareaFila } from "../types/db.types.ts";
@@ -83,21 +84,39 @@ function esErrorDeLlaveForanea(error: unknown): boolean {
 }
 
 /**
+ * Dice si el usuario ya tiene una tarea pendiente con el mismo título, sin importar acentos, mayúsculas
+ * ni espacios de más. Se compara en JS porque `lower()` de SQLite no quita acentos.
+ * @param db - Conexión a SQLite.
+ * @param usuarioId - Dueño de las tareas.
+ * @param titulo - Título de la tarea nueva.
+ */
+function tienePendienteConTitulo(db: DatabaseSync, usuarioId: number, titulo: string): boolean {
+  const filas = db
+    .prepare("SELECT tareas.titulo FROM tareas WHERE tareas.usuario_id = ? AND tareas.hecha = 0")
+    .all(usuarioId) as Pick<TareaFila, "titulo">[];
+  const buscado = tituloComparable(titulo);
+  return filas.some((fila) => tituloComparable(fila.titulo) === buscado);
+}
+
+/**
  * Crea una tarea con sus etiquetas, en una transacción: se guarda todo o nada.
  * @param db - Conexión a SQLite.
  * @param datos - Tarea ya validada (el usuario ya existe).
- * @returns La tarea creada, o `etiqueta-no-existe` si algún id de etiqueta no existe.
+ * @returns La tarea creada, `titulo-repetido` si el usuario ya tiene una pendiente con ese título,
+ *   o `etiqueta-no-existe` si algún id de etiqueta no existe.
  * @throws Si la base de datos falla por cualquier otra razón.
  */
 export function crearTarea(db: DatabaseSync, datos: NuevaTareaInput): ResultadoCrearTarea {
   try {
     const id = enTransaccion(db, () => {
+      if (tienePendienteConTitulo(db, datos.usuarioId, datos.titulo)) return undefined;
       const { lastInsertRowid } = db
         .prepare("INSERT INTO tareas (usuario_id, titulo, prioridad) VALUES (?, ?, ?)")
         .run(datos.usuarioId, datos.titulo, datos.prioridad);
       enlazarEtiquetas(db, Number(lastInsertRowid), datos.etiquetas);
       return Number(lastInsertRowid);
     });
+    if (id === undefined) return { tipo: "titulo-repetido" };
     const tarea = buscarTarea(db, id);
     if (!tarea) throw new Error(`La tarea ${id} no aparece después de crearla`);
     return { tipo: "creada", tarea };

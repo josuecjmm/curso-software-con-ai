@@ -54,3 +54,9 @@ POST {{api}}/tareas
 Content-Type: application/json
 
 { "usuarioId": 1, "titulo": "" }
+
+### Error a propósito: Ana ya tiene pendiente "Estudiar JavaScript" → 409 (no importan acentos, mayúsculas ni espacios)
+POST {{api}}/tareas
+Content-Type: application/json
+
+{ "usuarioId": 1, "titulo": "  estudiar   JAVASCRIPT " }
