@@ -35,4 +35,5 @@ export const ERROR_MESSAGES = {
   HECHA_INVALIDA: "hecha debe ser true o false",
   ETIQUETAS_INVALIDAS: "etiquetas debe ser una lista de ids",
   ETIQUETA_NO_EXISTE: "Alguna etiqueta no existe",
+  TAREA_REPETIDA: "Ya tienes una tarea pendiente con ese título",
 } as const;

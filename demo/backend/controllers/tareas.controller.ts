@@ -47,7 +47,10 @@ export const getTarea: RequestHandler<ParametrosId, Tarea | ErrorRespuesta> = (p
   respuesta.status(HTTP_STATUS.OK).json(tarea);
 };
 
-/** `POST /api/tareas`: crea una tarea con sus etiquetas y responde 201 con ella. 400 si los datos no son válidos. */
+/**
+ * `POST /api/tareas`: crea una tarea con sus etiquetas y responde 201 con ella. 400 si los datos no son válidos,
+ * 409 si el usuario ya tiene una tarea pendiente con el mismo título (sin importar acentos, mayúsculas ni espacios).
+ */
 export const postTarea: RequestHandler<SinParametros, Tarea | ErrorRespuesta> = (peticion, respuesta) => {
   const db = peticion.app.locals.db;
   const validacion = parseNuevaTareaInput(peticion.body);
@@ -63,6 +66,10 @@ export const postTarea: RequestHandler<SinParametros, Tarea | ErrorRespuesta> = 
   const resultado = crearTarea(db, validacion.datos);
   if (resultado.tipo === "etiqueta-no-existe") {
     respuesta.status(HTTP_STATUS.BAD_REQUEST).json({ error: ERROR_MESSAGES.ETIQUETA_NO_EXISTE });
+    return;
+  }
+  if (resultado.tipo === "titulo-repetido") {
+    respuesta.status(HTTP_STATUS.CONFLICT).json({ error: ERROR_MESSAGES.TAREA_REPETIDA });
     return;
   }
   respuesta.status(HTTP_STATUS.CREATED).json(resultado.tarea);

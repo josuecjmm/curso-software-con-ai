@@ -117,7 +117,7 @@ Todo vive en un solo archivo: `backend/database/mis-tareas.db`. No hay que insta
 | GET | `/api/tareas` | 200 |
 | GET | `/api/tareas?usuarioId=1` | 200 |
 | GET | `/api/tareas/:id` | 200 · 404 |
-| POST | `/api/tareas` | 201 · 400 |
+| POST | `/api/tareas` | 201 · 400 · 409 (ya hay una pendiente con ese título) |
 | PUT | `/api/tareas/:id` (la tarea completa) | 200 · 400 · 404 |
 | DELETE | `/api/tareas/:id` | 204 · 404 |
 

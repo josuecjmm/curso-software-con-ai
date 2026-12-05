@@ -4,7 +4,8 @@ import type { Tarea } from "./api.types.ts";
 /** Lo que devuelve el modelo al crear una tarea: la tarea, o por qué no se pudo. */
 export type ResultadoCrearTarea =
   | { tipo: "creada"; tarea: Tarea }
-  | { tipo: "etiqueta-no-existe" };
+  | { tipo: "etiqueta-no-existe" }
+  | { tipo: "titulo-repetido" };
 
 /** Lo que devuelve el modelo al actualizar una tarea: la tarea, o por qué no se pudo. */
 export type ResultadoActualizarTarea =

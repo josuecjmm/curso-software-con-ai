@@ -3,7 +3,16 @@
 import { type APIRequestContext, expect, test } from "@playwright/test";
 import { ERROR_MESSAGES, HTTP_STATUS } from "mis-tareas-backend/constants/http.ts";
 import type { ErrorRespuesta, Salud, Tarea, Usuario } from "mis-tareas-backend/types/api.types.ts";
-import { EMAIL_DE_ANA, emailUnico, ETIQUETAS_DE_EJEMPLO, ID_INEXISTENTE, USUARIOS_DE_EJEMPLO } from "./constantes.ts";
+import {
+  EMAIL_DE_ANA,
+  emailUnico,
+  ETIQUETAS_DE_EJEMPLO,
+  HECHA_DE_ANA,
+  ID_INEXISTENTE,
+  PENDIENTES_DE_EJEMPLO,
+  tituloUnico,
+  USUARIOS_DE_EJEMPLO,
+} from "./constantes.ts";
 
 test.describe("API de Mis Tareas", () => {
   test("GET /api/salud responde que está vivo", async ({ request }) => {
@@ -203,28 +212,29 @@ test.describe("API de Mis Tareas", () => {
   });
 
   test("ciclo completo: crear → leer → actualizar → borrar (CRUD)", async ({ request }) => {
+    const titulo = tituloUnico("Tarea de prueba");
     // CREATE
     const creada = await request.post("/api/tareas", {
       data: {
         usuarioId: USUARIOS_DE_EJEMPLO.ana,
-        titulo: "Tarea de prueba",
+        titulo,
         prioridad: "alta",
         etiquetas: [ETIQUETAS_DE_EJEMPLO.trabajo],
       },
     });
     expect(creada.status()).toBe(HTTP_STATUS.CREATED);
     const tarea: Tarea = await creada.json();
-    expect(tarea).toMatchObject({ titulo: "Tarea de prueba", hecha: false, prioridad: "alta", usuarioId: USUARIOS_DE_EJEMPLO.ana });
+    expect(tarea).toMatchObject({ titulo, hecha: false, prioridad: "alta", usuarioId: USUARIOS_DE_EJEMPLO.ana });
     expect(tarea.etiquetas).toEqual([{ id: ETIQUETAS_DE_EJEMPLO.trabajo, nombre: "trabajo", color: "#64b5f6" }]);
 
     // READ
     const leida = await request.get(`/api/tareas/${tarea.id}`);
     const tareaLeida: Tarea = await leida.json();
-    expect(tareaLeida.titulo).toBe("Tarea de prueba");
+    expect(tareaLeida.titulo).toBe(titulo);
 
     // UPDATE (PUT manda la tarea completa)
     const actualizada = await request.put(`/api/tareas/${tarea.id}`, {
-      data: { titulo: "Tarea de prueba", hecha: true, prioridad: "alta", etiquetas: [ETIQUETAS_DE_EJEMPLO.trabajo] },
+      data: { titulo, hecha: true, prioridad: "alta", etiquetas: [ETIQUETAS_DE_EJEMPLO.trabajo] },
     });
     expect(actualizada.status()).toBe(HTTP_STATUS.OK);
     const tareaHecha: Tarea = await actualizada.json();
@@ -263,17 +273,77 @@ test.describe("API de Mis Tareas", () => {
   });
 
   test("PUT reemplaza las etiquetas de la tarea", async ({ request }) => {
+    const titulo = tituloUnico("Cambiar etiquetas");
     const creada: Tarea = await (
       await request.post("/api/tareas", {
-        data: { usuarioId: USUARIOS_DE_EJEMPLO.ana, titulo: "Cambiar etiquetas", etiquetas: [ETIQUETAS_DE_EJEMPLO.casa] },
+        data: { usuarioId: USUARIOS_DE_EJEMPLO.ana, titulo, etiquetas: [ETIQUETAS_DE_EJEMPLO.casa] },
       })
     ).json();
 
     const respuesta = await request.put(`/api/tareas/${creada.id}`, {
-      data: { titulo: "Cambiar etiquetas", hecha: false, prioridad: "media", etiquetas: [ETIQUETAS_DE_EJEMPLO.estudio, ETIQUETAS_DE_EJEMPLO.urgente] },
+      data: { titulo, hecha: false, prioridad: "media", etiquetas: [ETIQUETAS_DE_EJEMPLO.estudio, ETIQUETAS_DE_EJEMPLO.urgente] },
     });
     const actualizada: Tarea = await respuesta.json();
     expect(actualizada.etiquetas.map((etiqueta) => etiqueta.nombre).sort()).toEqual(["estudio", "urgente"]);
+    await request.delete(`/api/tareas/${creada.id}`);
+  });
+
+  test.describe("POST /api/tareas no repite una tarea pendiente del mismo usuario", () => {
+    /**
+     * Cuántas tareas tiene un usuario.
+     * @param request - Cliente HTTP de Playwright.
+     * @param usuarioId - El usuario.
+     */
+    async function contarTareas(request: APIRequestContext, usuarioId: number): Promise<number> {
+      const tareas: Tarea[] = await (await request.get("/api/tareas", { params: { usuarioId } })).json();
+      return tareas.length;
+    }
+
+    const repetidos = [
+      { nombre: "el mismo título", titulo: PENDIENTES_DE_EJEMPLO.ana },
+      { nombre: "otras mayúsculas", titulo: PENDIENTES_DE_EJEMPLO.ana.toUpperCase() },
+      { nombre: "espacios al inicio, al final y en medio", titulo: `  ${PENDIENTES_DE_EJEMPLO.ana.replace(" ", "   ")} ` },
+      { nombre: "sin el acento", titulo: PENDIENTES_DE_EJEMPLO.anaConAcento.normalize("NFD").replace(/[\u0300-\u036f]/g, "") },
+    ];
+    for (const caso of repetidos) {
+      test(`responde 409 y no la guarda: ${caso.nombre}`, async ({ request }) => {
+        const antes = await contarTareas(request, USUARIOS_DE_EJEMPLO.ana);
+        const respuesta = await request.post("/api/tareas", { data: { usuarioId: USUARIOS_DE_EJEMPLO.ana, titulo: caso.titulo } });
+        expect(respuesta.status()).toBe(HTTP_STATUS.CONFLICT);
+        const cuerpo: ErrorRespuesta = await respuesta.json();
+        expect(cuerpo.error).toBe(ERROR_MESSAGES.TAREA_REPETIDA);
+        expect(await contarTareas(request, USUARIOS_DE_EJEMPLO.ana)).toBe(antes);
+      });
+    }
+
+    const permitidos = [
+      { nombre: "el de una tarea hecha", titulo: HECHA_DE_ANA },
+      { nombre: "el de una pendiente de otro usuario", titulo: PENDIENTES_DE_EJEMPLO.luis },
+      { nombre: "uno que solo empieza igual", titulo: `${PENDIENTES_DE_EJEMPLO.ana} avanzado` },
+    ];
+    for (const caso of permitidos) {
+      test(`responde 201 con ${caso.nombre}`, async ({ request }) => {
+        const respuesta = await request.post("/api/tareas", { data: { usuarioId: USUARIOS_DE_EJEMPLO.ana, titulo: caso.titulo } });
+        expect(respuesta.status()).toBe(HTTP_STATUS.CREATED);
+        const tarea: Tarea = await respuesta.json();
+        expect(tarea.titulo).toBe(caso.titulo);
+        await request.delete(`/api/tareas/${tarea.id}`);
+      });
+    }
+
+    test("al marcar la tarea como hecha, ya se puede volver a agregar", async ({ request }) => {
+      const titulo = tituloUnico("Regar las plantas");
+      const datos = { usuarioId: USUARIOS_DE_EJEMPLO.ana, titulo };
+      const primera: Tarea = await (await request.post("/api/tareas", { data: datos })).json();
+      expect((await request.post("/api/tareas", { data: datos })).status()).toBe(HTTP_STATUS.CONFLICT);
+
+      await request.put(`/api/tareas/${primera.id}`, { data: { titulo, hecha: true, prioridad: primera.prioridad, etiquetas: [] } });
+      const segunda = await request.post("/api/tareas", { data: datos });
+      expect(segunda.status()).toBe(HTTP_STATUS.CREATED);
+      const tareaSegunda: Tarea = await segunda.json();
+      await request.delete(`/api/tareas/${primera.id}`);
+      await request.delete(`/api/tareas/${tareaSegunda.id}`);
+    });
   });
 
   test("si falla una etiqueta, no se guarda nada (transacción)", async ({ request }) => {
