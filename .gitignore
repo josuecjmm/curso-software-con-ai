@@ -10,3 +10,6 @@ dist-ssr/
 *.db-*
 playwright-report/
 test-results/
+
+# Páginas locales de revisión de código
+code-review/
