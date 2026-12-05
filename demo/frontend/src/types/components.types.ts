@@ -2,11 +2,35 @@
 import type { RefObject } from "react";
 import type { Etiqueta, NuevoUsuarioInput, Tarea, Usuario } from "./api.types.ts";
 import type { ConteoTareas, Filtro, NuevaTareaFormulario } from "./tareas.types.ts";
+import type { ResultadoBusquedaUsuario } from "./usuarios.types.ts";
 
 export type EncabezadoProps = {
   usuarios: Usuario[];
   usuarioId: number | undefined;
   onCambiarUsuario: (usuarioId: number) => void;
+};
+
+/** El selector de usuario recibe lo mismo que el encabezado. */
+export type SelectorUsuarioProps = EncabezadoProps;
+
+export type AvatarUsuarioProps = {
+  usuario: Pick<Usuario, "id" | "nombre" | "apellido">;
+};
+
+export type TextoResaltadoProps = {
+  texto: string;
+  /** Palabras buscadas, normalizadas: sus letras se resaltan en el texto. */
+  terminos: string[];
+};
+
+export type OpcionUsuarioProps = {
+  id: string;
+  resultado: ResultadoBusquedaUsuario;
+  terminos: string[];
+  activa: boolean;
+  esActual: boolean;
+  onElegir: () => void;
+  onResaltar: () => void;
 };
 
 export type NuevoUsuarioProps = {

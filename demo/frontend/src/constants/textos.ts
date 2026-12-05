@@ -13,6 +13,11 @@ export const TEXTOS = {
   NOMBRE_VACIO: "Escribe el nombre del usuario.",
   EMAIL_INVALIDO: "Escribe un email válido, por ejemplo marta@ejemplo.com.",
   NO_SE_PUDO_CREAR_USUARIO: "No se pudo crear el usuario",
+  USUARIO: "Usuario",
+  BUSCAR_USUARIO: "Buscar usuario",
+  BUSCAR_USUARIO_EJEMPLO: "Buscar por nombre o email…",
+  LISTA_USUARIOS: "Usuarios",
+  USUARIO_ACTUAL: "(usuario actual)",
 } as const;
 
 /** "Tarea "Leer" agregada", para el lector de pantalla. */
@@ -42,3 +47,18 @@ export const tituloPestana = (pendientes: number) => (pendientes ? `(${pendiente
 
 /** Nombre accesible del botón de borrar: "Eliminar "Leer"". */
 export const eliminarTareaEtiqueta = (titulo: string) => `Eliminar "${titulo}"`;
+
+/** "No hay usuarios que coincidan con “xyz”" cuando la búsqueda no encuentra a nadie. */
+export const sinUsuariosQueCoincidan = (busqueda: string) => `No hay usuarios que coincidan con “${busqueda}”`;
+
+/** "1 usuario encontrado" / "3 usuarios encontrados", para el lector de pantalla. */
+export const usuariosEncontradosMensaje = (cantidad: number) =>
+  `${cantidad} ${cantidad === 1 ? "usuario encontrado" : "usuarios encontrados"}`;
+
+/** Etiqueta junto al usuario encontrado; por nombre no lleva etiqueta. */
+export const ETIQUETA_MOTIVO = {
+  nombre: "",
+  email: "por email",
+  iniciales: "por iniciales",
+  parecido: "parecido",
+} as const;
