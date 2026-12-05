@@ -5,6 +5,7 @@ Material del curso, una carpeta por clase. Cada clase tiene su presentación, su
 ```
 curso-software-con-ai/
 ├── ROADMAP.md               Plan completo del curso (4 clases)
+├── demo/                    Mis Tareas: base de datos + backend + frontend (se usa en varias clases)
 ├── clase-1/
 │   ├── presentacion.html
 │   ├── roadmap-imagen.html  Fuente de roadmap.png
@@ -12,10 +13,9 @@ curso-software-con-ai/
 │   ├── img/
 │   ├── demo-clase-1/        Masa Madre: investigación y guías
 │   └── demo-clase-1-2/      Lucky Lantern: direcciones de entrega
-└── clase-2/
-    ├── presentacion.html
-    ├── img/
-    └── demo-clase-2/        Mis Tareas: base de datos + backend + frontend
+├── clase-2/
+│   ├── presentacion.html
+│   └── img/
 └── clase-3/
     └── presentacion.html
 ```
@@ -70,7 +70,7 @@ Construye Mis Tareas de abajo hacia arriba:
 - **Backend:** qué pasa al tocar "Agregar", un trabajo por archivo, los endpoints, códigos de estado, probar la API a mano y con Playwright.
 - **Frontend:** componentes, reactividad (estado → pantalla), valores derivados, accesibilidad.
 
-### Demo: Mis Tareas (`clase-2/demo-clase-2/`)
+### Demo: Mis Tareas (`demo/`)
 
 Un monorepo (npm workspaces) con tres proyectos en TypeScript. Necesita **Node 24**.
 
@@ -83,7 +83,7 @@ Un monorepo (npm workspaces) con tres proyectos en TypeScript. Necesita **Node 2
 Los tipos de la API (`backend/types/api.types.ts`) son el contrato que usan el frontend y las pruebas.
 
 ```bash
-cd clase-2/demo-clase-2
+cd demo
 npm install
 npx playwright install chromium   # solo la primera vez
 npm run db:reset                  # crea la base de datos con datos de ejemplo

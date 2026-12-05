@@ -1,9 +1,9 @@
-# Demo Clase 2 · Mis Tareas
+# Demo · Mis Tareas
 
 Un **monorepo** con tres proyectos Node.js independientes, **todos en TypeScript**, cada uno con su propio `package.json` y `tsconfig.json`:
 
 ```
-demo-clase-2/
+demo/
 ├── package.json        une los 3 proyectos (npm workspaces)
 ├── backend/            API con Express
 │   ├── server.ts       arranca el servidor
